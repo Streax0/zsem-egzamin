@@ -72,7 +72,7 @@ if (!$certCode) {
 
 $pageTitle = 'Certyfikat Ukończenia: ' . htmlspecialchars($course['title']) . ' — ZSEM Tech';
 $base_url = '';
-$extraCss = ['assets/css/certificate-fonts.css'];
+$extraHead = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&amp;family=Great+Vibes&amp;family=Montserrat:wght@400;500;600;700;800&amp;display=swap">';
 include 'includes/header.php';
 ?>
 

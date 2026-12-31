@@ -77,6 +77,7 @@ $captcha = $captchaRequired ? generateLoginCaptcha() : null;
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="../assets/css/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/zsem-fonts.css">
     <link rel="stylesheet" href="../assets/css/auth.css">
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
@@ -96,7 +97,8 @@ $captcha = $captchaRequired ? generateLoginCaptcha() : null;
                     <span>ZSEM Tech</span>
                 </a>
                 <div class="mt-4">
-                    <h1>Wejdź do panelu ZSEM Tech</h1>
+                    <span class="auth-kicker">Portal przygotowania · INF i EE</span>
+                    <h1>Wejdź do <em>panelu</em> ZSEM Tech</h1>
                     <p class="text-muted fs-5 mb-0">Oficjalny portal przygotowania do kwalifikacji zawodowych INF i EE. Rozwiązuj testy, sprawdziany i śledź swój progres.</p>
                 </div>
             </div>

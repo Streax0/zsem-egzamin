@@ -165,7 +165,7 @@ include '../includes/header.php';
     <?php include '../includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include '../includes/topbar.php'; ?>
-        <main class="content-body" id="main-content">
+        <main class="content-body app-page page-admin" id="main-content">
             <div class="container-fluid p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                     <div>

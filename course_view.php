@@ -76,7 +76,7 @@ include 'includes/header.php';
     <?php include 'includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include 'includes/topbar.php'; ?>
-        <main class="content-body" id="main-content">
+        <main class="content-body app-page page-course-detail" id="main-content">
             <div class="container-fluid p-0">
                 
                 <?php if (!empty($flash['message'])): ?>
@@ -131,7 +131,7 @@ include 'includes/header.php';
                                         <img src="<?php echo htmlspecialchars($cover, ENT_QUOTES, 'UTF-8'); ?>" alt="" class="rounded-3 border border-secondary shadow-sm d-none d-md-block" style="width: 130px; height: 130px; object-fit: cover; flex-shrink: 0;" loading="lazy" decoding="async">
                                     <?php endif; ?>
                                     <div>
-                                        <h1 class="display-6 fw-bold text-white mb-3">
+                                        <h1 class="app-page-title display-6 fw-bold text-white mb-3">
                                             <?php echo htmlspecialchars((string)$course['title'], ENT_QUOTES, 'UTF-8'); ?>
                                         </h1>
 

@@ -232,133 +232,9 @@ $flashMsg = getSessionMessage();
 $pageTitle = 'Utwórz sprawdzian – ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-        .create-exam-hero {
-            display: flex;
-            align-items: stretch;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: clamp(1.25rem, 3vw, 2rem);
-            border-radius: 28px;
-            color: #fff;
-            background:
-                radial-gradient(circle at 92% 8%, rgba(255,255,255,.24), transparent 28%),
-                linear-gradient(135deg, var(--primary-color-dark), #0f172a);
-            border: 1px solid rgba(255,255,255,.14);
-            box-shadow: 0 20px 50px rgba(37,99,235,.18);
-        }
-        .create-exam-hero .text-muted { color: rgba(255,255,255,.78) !important; }
-        .preset-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: .75rem;
-        }
-        .preset-card {
-            border: 1px solid rgba(148,163,184,.28);
-            background: #fff;
-            border-radius: 16px;
-            padding: .85rem;
-            text-align: left;
-            min-height: 94px;
-            transition: .2s ease;
-        }
-        .preset-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--bs-primary);
-            box-shadow: 0 12px 28px rgba(15,23,42,.08);
-        }
-        .preset-card i {
-            color: var(--bs-primary);
-            font-size: 1.25rem;
-        }
-        .config-section { border-left: 3px solid var(--bs-primary); padding-left: 1rem; margin-bottom: 2rem; }
-        .config-section h5 { color: var(--bs-primary); }
-        .create-exam-card {
-            border: 1px solid rgba(148,163,184,.18);
-            box-shadow: 0 16px 40px rgba(15,23,42,.06);
-        }
-        .config-section .form-check.form-switch {
-            padding: .85rem .85rem .85rem 3.1rem;
-            border-radius: 16px;
-            background: rgba(248,250,252,.86);
-            border: 1px solid rgba(148,163,184,.16);
-        }
-        body.dark-mode .preset-card,
-        body.dark-mode .config-section .form-check.form-switch,
-        [data-bs-theme="dark"] .preset-card,
-        [data-bs-theme="dark"] .config-section .form-check.form-switch {
-            background: rgba(15,23,42,.82);
-            color: #e5e7eb;
-            border-color: rgba(148,163,184,.24);
-        }
-        .question-selector { max-height: 400px; overflow-y: auto; }
-        .question-item { transition: all 0.2s; }
-        .question-item:hover { background-color: rgba(59,130,246,0.05); }
-        .question-item.is-hidden { display: none !important; }
-        .transition-all { transition: all 0.2s ease-in-out; }
-        .btn-check:checked + .btn-outline-primary {
-            background-color: var(--bs-primary);
-            color: white;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-            transform: translateY(-2px);
-        }
-        .category-btn-wrapper label:hover { transform: translateY(-2px); }
-        .nav-link.active.btn-outline-primary {
-            background-color: var(--bs-primary) !important;
-            color: white !important;
-        }
-        .nav-link.btn-outline-primary:not(.active) {
-            color: var(--bs-body-color, #212529) !important;
-        }
-        body.dark-mode .nav-link.btn-outline-primary:not(.active),
-        [data-bs-theme="dark"] .nav-link.btn-outline-primary:not(.active) {
-            color: #e2e8f0 !important;
-        }
-        .exam-summary-card {
-            position: static;
-        }
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            gap: .75rem;
-            padding: .65rem 0;
-            border-bottom: 1px solid rgba(148,163,184,.18);
-            font-size: .9rem;
-        }
-        .summary-row:last-child { border-bottom: 0; }
-        .quick-time-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: .5rem;
-        }
-        .category-tools {
-            display: flex;
-            gap: .5rem;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .category-search {
-            max-width: 260px;
-        }
-        .question-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: .75rem;
-            flex-wrap: wrap;
-        }
-        @media (max-width: 991.98px) {
-            .create-exam-hero { flex-direction: column; }
-            .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 575.98px) {
-            .preset-grid,
-            .quick-time-grid { grid-template-columns: 1fr; }
-            .category-search { max-width: none; width: 100%; }
-        }
-    </style>
+
 HTML;
+$extraCss[] = 'assets/css/management-layout.css';
 include '../includes/header.php';
 ?>
 
@@ -368,12 +244,12 @@ include '../includes/header.php';
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-teacher-create page-editor">
                 <div class="container-fluid p-0">
 
                     <div class="create-exam-hero mb-4 animate-in">
                         <div>
-                            <h2 class="fw-bold mb-1"><i class="bi bi-plus-circle-fill me-2 text-primary"></i>Utwórz sprawdzian</h2>
+                            <h2 class="app-page-title fw-bold mb-1"><i class="bi bi-plus-circle-fill me-2 text-primary"></i>Utwórz sprawdzian</h2>
                             <p class="text-muted mb-0">Skonfiguruj parametry, użyj presetu albo zapisz szkic w przeglądarce.</p>
                         </div>
                         <div class="d-flex gap-2">

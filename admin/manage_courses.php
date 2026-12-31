@@ -154,11 +154,11 @@ include '../includes/header.php';
     <?php include '../includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include '../includes/topbar.php'; ?>
-        <main class="content-body" id="main-content">
+        <main class="content-body app-page page-admin page-editor" id="main-content">
             <div class="container-fluid p-0">
                 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
                     <div>
-                        <h1 class="h3 fw-bold mb-1 d-flex align-items-center gap-2">
+                        <h1 class="app-page-title h3 fw-bold mb-1 d-flex align-items-center gap-2">
                             <i class="bi bi-journal-bookmark-fill text-primary"></i> Kursy
                         </h1>
                         <p class="text-muted mb-0">Twórz programy, porządkuj moduły i publikuj dopiero gotowe materiały.</p>
@@ -274,9 +274,7 @@ include '../includes/header.php';
                 <?php if ($pages > 1): ?>
                     <nav class="mt-4">
                         <ul class="pagination justify-content-center">
-                            <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>"><a class="page-link" href="?<?php echo htmlspecialchars(http_build_query(['q' => $search, 'page' => max(1, $page - 1)]), ENT_QUOTES, 'UTF-8'); ?>">Poprzednia</a></li>
-                            <li class="page-item disabled"><span class="page-link">Strona <?php echo $page; ?> z <?php echo $pages; ?></span></li>
-                            <li class="page-item <?php echo $page >= $pages ? 'disabled' : ''; ?>"><a class="page-link" href="?<?php echo htmlspecialchars(http_build_query(['q' => $search, 'page' => min($pages, $page + 1)]), ENT_QUOTES, 'UTF-8'); ?>">Następna</a></li>
+                            <?php renderPaginationItems($page, $pages, ['q' => $search], 2, false, true); ?>
                         </ul>
                     </nav>
                 <?php endif; ?>

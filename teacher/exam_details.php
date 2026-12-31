@@ -166,12 +166,12 @@ include '../includes/header.php';
         <?php include '../includes/sidebar.php'; ?>
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-course-detail">
                 <div class="container-fluid p-0">
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                         <div>
-                            <h2 class="fw-bold mb-1"><?= htmlspecialchars($session['title']) ?></h2>
+                            <h2 class="app-page-title fw-bold mb-1"><?= htmlspecialchars($session['title']) ?></h2>
                             <p class="text-muted mb-0">
                                 <?= $session['started_at'] ? date('d.m.Y H:i', strtotime($session['started_at'])) : '' ?>
                                 – <?= $session['finished_at'] ? date('H:i', strtotime($session['finished_at'])) : 'W trakcie' ?>

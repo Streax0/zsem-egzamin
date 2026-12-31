@@ -19,11 +19,17 @@
         return payload;
     };
 
-    const syncProgress = (percent) => document.querySelectorAll('[data-course-progress]').forEach((element) => {
-        element.style.width = `${percent}%`;
-        element.setAttribute('aria-valuenow', percent);
-        element.textContent = element.dataset.progressLabel === 'true' ? `${percent}%` : element.textContent;
-    });
+    const progressElements = [...player.querySelectorAll('[data-course-progress]')];
+    const syncProgress = (percent) => {
+        const value = String(percent);
+        const label = value + '%';
+        for (const element of progressElements) {
+            if (element.getAttribute('aria-valuenow') === value) continue;
+            element.style.width = label;
+            element.setAttribute('aria-valuenow', value);
+            if (element.dataset.progressLabel === 'true') element.textContent = label;
+        }
+    };
 
     // Complete lesson handler
     document.getElementById('completeLessonForm')?.addEventListener('submit', async (event) => {
@@ -172,6 +178,9 @@
     if (noteArea) {
         const itemId = player.dataset.activeItemId || '0';
         const courseId = player.dataset.courseId || '0';
+        const statusIndicator = document.getElementById('noteSaveStatus');
+        let noteEdited = false;
+        let savedNote = noteArea.value;
 
         // Load existing note
         (async () => {
@@ -181,30 +190,49 @@
                 formData.append('item_id', itemId);
                 formData.append('course_id', courseId);
                 const res = await request('ajax/save_course_note.php', formData);
-                if (res.note) {
+                if (!noteEdited && res.note) {
                     noteArea.value = res.note;
+                    savedNote = res.note;
                 }
             } catch (_) {}
         })();
 
-        // Auto-save on debounce
-        let debounceTimer;
-        noteArea.addEventListener('input', () => {
-            clearTimeout(debounceTimer);
-            const statusIndicator = document.getElementById('noteSaveStatus');
-            if (statusIndicator) statusIndicator.textContent = 'Zapisywanie...';
-            debounceTimer = setTimeout(async () => {
-                try {
-                    const formData = new FormData();
-                    formData.append('item_id', itemId);
-                    formData.append('course_id', courseId);
-                    formData.append('note', noteArea.value);
-                    const res = await request('ajax/save_course_note.php', formData);
-                    if (statusIndicator) statusIndicator.textContent = 'Zapisano: ' + (res.updated_at || 'teraz');
-                } catch (_) {
-                    if (statusIndicator) statusIndicator.textContent = 'Błąd zapisu';
+        let debounceTimer = null;
+        let saving = false;
+        const saveNote = async () => {
+            debounceTimer = null;
+            if (saving || noteArea.value === savedNote) return;
+            const note = noteArea.value;
+            saving = true;
+            let succeeded = false;
+            try {
+                const formData = new FormData();
+                formData.append('item_id', itemId);
+                formData.append('course_id', courseId);
+                formData.append('note', note);
+                const res = await request('ajax/save_course_note.php', formData);
+                savedNote = note;
+                succeeded = true;
+                if (statusIndicator && noteArea.value === note) statusIndicator.textContent = 'Zapisano: ' + (res.updated_at || 'teraz');
+            } catch (_) {
+                if (statusIndicator) statusIndicator.textContent = 'Błąd zapisu';
+            } finally {
+                saving = false;
+                if (succeeded && noteArea.value !== savedNote && debounceTimer === null) {
+                    debounceTimer = setTimeout(saveNote, 800);
                 }
-            }, 800);
+            }
+        };
+        noteArea.addEventListener('input', () => {
+            noteEdited = true;
+            clearTimeout(debounceTimer);
+            debounceTimer = null;
+            if (!saving && noteArea.value === savedNote) {
+                if (statusIndicator) statusIndicator.textContent = 'Zapisano';
+                return;
+            }
+            if (statusIndicator) statusIndicator.textContent = 'Zapisywanie...';
+            debounceTimer = setTimeout(saveNote, 800);
         });
     }
 })();

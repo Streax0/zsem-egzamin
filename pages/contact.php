@@ -6,7 +6,7 @@ require_once '../includes/functions.php';
 startSecureSession();
 
 // Get current UI preferences from cookies for server-side theme rendering
-$currentTheme = $_COOKIE['user_theme'] ?? 'light';
+$currentTheme = 'light';
 $currentFontSize = $_COOKIE['user_font_size'] ?? '16';
 $currentDensity = $_COOKIE['user_density'] ?? 'comfortable';
 $currentAccent = $_COOKIE['user_accent'] ?? '#3b82f6';
@@ -15,7 +15,6 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $currentAccent)) {
 }
 $reduceMotion = ($_COOKIE['reduce_motion'] ?? '0') === '1';
 $dashboardView = $_COOKIE['dashboard_view'] ?? 'balanced';
-$welcomeBannerStyle = $_COOKIE['welcome_banner_style'] ?? 'gradient';
 
 $bodyClasses = [];
 $bodyClasses[] = ($currentTheme === 'dark') ? 'dark-mode' : 'light-mode';
@@ -26,58 +25,15 @@ if ($reduceMotion) {
     $bodyClasses[] = 'reduce-motion';
 }
 $bodyClasses[] = 'dashboard-view-' . (in_array($dashboardView, ['balanced', 'learning', 'compact']) ? $dashboardView : 'balanced');
-$bodyClasses[] = 'welcome-style-' . (in_array($welcomeBannerStyle, ['gradient', 'pure', 'aurora', 'glass']) ? $welcomeBannerStyle : 'gradient');
 $bodyClassStr = implode(' ', $bodyClasses);
 ?>
 <?php
 $pageTitle = 'Kontakt - ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-        .contact-info-card {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.95), rgba(99, 102, 241, 0.92));
-            border-radius: 1.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
-            overflow: hidden;
-        }
-        .contact-icon-box {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            flex-shrink: 0;
-            transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
-        }
-        .contact-info-row:hover .contact-icon-box {
-            transform: translateY(-3px) scale(1.04);
-            background: rgba(255, 255, 255, 0.32);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-        }
-        .map-card {
-            border-radius: 1.5rem;
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.06);
-            padding: 1.75rem;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .map-wrapper {
-            border-radius: 1.2rem;
-            overflow: hidden;
-            position: relative;
-            min-height: 420px;
-            border: 1px solid var(--border-color);
-            box-shadow: inset 0 2px 8px rgba(0,0,0,0.04);
-        }
-    </style>
+
 HTML;
+$extraCss[] = 'assets/css/account-layout.css';
 include '../includes/header.php';
 ?>
 
@@ -87,9 +43,9 @@ include '../includes/header.php';
         <div class="main-container" style="<?php echo !isset($_SESSION['user_id']) ? 'margin-left: 0;' : ''; ?>">
             <?php if (isset($_SESSION['user_id'])) include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-contact page-article">
                 <div class="container py-4">
-                    
+
                     <section class="welcome-card dashboard-hero mb-4 animate-in" style="overflow: hidden;">
                         <div class="dashboard-hero-inner">
                             <div class="hero-left" style="text-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);">
@@ -97,7 +53,7 @@ include '../includes/header.php';
                                     <i class="bi bi-headset"></i>
                                     <span style="color: #ffffff; font-weight: 800;">Pomoc</span>
                                 </div>
-                                <h1 class="h2" style="font-weight: 800; color: #ffffff;"><i class="bi bi-headset me-2" aria-hidden="true"></i>Kontakt i wsparcie</h1>
+                                <h1 class="app-page-title h2" style="font-weight: 800; color: #ffffff;"><i class="bi bi-headset me-2" aria-hidden="true"></i>Kontakt i wsparcie</h1>
                                 <p class="mb-0 text-white" style="font-size: 1.05rem; line-height: 1.6; font-weight: 500; opacity: 0.95;">Skontaktuj się z nami w razie pytań lub problemów technicznych.</p>
                             </div>
                             <div class="hero-right d-none d-lg-flex align-items-center justify-content-end">
@@ -115,7 +71,7 @@ include '../includes/header.php';
                                     <p class="mb-5 fs-6 text-white" style="opacity: 0.9;">
                                         Masz pytania dotyczące platformy? Chcesz zgłosić błąd lub zaproponować nową funkcjonalność? Jesteśmy do Twojej dyspozycji.
                                     </p>
-                                    
+
                                     <div class="d-flex flex-column gap-4 mt-auto">
                                         <div class="d-flex align-items-center gap-3 contact-info-row">
                                             <div class="contact-icon-box">

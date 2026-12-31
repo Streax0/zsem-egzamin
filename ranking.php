@@ -51,302 +51,15 @@ $rankProgress = $nextXp ? round(($currentXp / $nextXp) * 100) : 100;
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="assets/css/fonts.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/style.css')); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/dashboard-new.css')); ?>">
+    <?php renderStylesheets(['assets/css/style.css', 'assets/css/dashboard-new.css']); ?>
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/devtools-guard.js')); ?>"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js')); ?>"></script>
-    <style>
-        .ranking-shell { max-width: 1320px; margin: 0 auto; }
-        
-        /* Hero Banner */
-        .ranking-hero {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 1.5rem;
-            align-items: center;
-            padding: 1.75rem 2rem;
-            border-radius: 24px;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.08) 100%);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
-        }
-        .ranking-stats-strip {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.85rem;
-        }
-        .ranking-stat {
-            padding: 0.95rem 1.2rem;
-            border-radius: 18px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-            text-align: center;
-            transition: transform 0.2s ease;
-        }
-        .ranking-stat:hover {
-            transform: translateY(-2px);
-        }
-        .ranking-stat .stat-title {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #64748b;
-        }
-        .ranking-stat .stat-num {
-            font-size: 1.35rem;
-            font-weight: 900;
-            color: #0f172a;
-        }
+<?php renderThemeHandler(); ?>
 
-        /* Podium Showcase */
-        .podium-container {
-            margin-bottom: 2rem;
-        }
-        .podium-card {
-            border-radius: 20px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            padding: 1.25rem;
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            position: relative;
-            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
-        }
-        .podium-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 15px 35px rgba(99, 102, 241, 0.15);
-        }
-        .podium-card-1 {
-            background: linear-gradient(135deg, rgba(251, 191, 36, 0.08) 0%, rgba(245, 158, 11, 0.04) 100%);
-            border: 2px solid rgba(245, 158, 11, 0.4);
-            transform: scale(1.03);
-        }
-        .podium-card-2 {
-            border: 1px solid rgba(148, 163, 184, 0.3);
-        }
-        .podium-card-3 {
-            border: 1px solid rgba(217, 119, 6, 0.25);
-        }
-        .podium-avatar {
-            width: 64px;
-            height: 64px;
-            object-fit: cover;
-            border: 3px solid #ffffff;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-        }
-        .podium-avatar.gold-avatar {
-            width: 76px;
-            height: 76px;
-            border-color: #f59e0b;
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
-        }
-        .podium-crown-badge {
-            font-size: 0.72rem;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-            padding: 0.3rem 0.8rem;
-            border-radius: 99px;
-            display: inline-block;
-            margin-bottom: 0.75rem;
-        }
-        .podium-crown-badge.gold {
-            background: linear-gradient(135deg, #fbbf24, #d97706);
-            color: #422006;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-        }
-        .podium-crown-badge.silver {
-            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
-            color: #0f172a;
-        }
-        .podium-crown-badge.bronze {
-            background: linear-gradient(135deg, #fed7aa, #d97706);
-            color: #7c2d12;
-        }
-
-        /* Rank Numbers & Table */
-        .rank-number {
-            width: 38px; height: 38px;
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 12px; font-weight: 800;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
-            font-size: 0.95rem;
-        }
-        .rank-1 { background: linear-gradient(135deg, #fbbf24, #d97706); color: #422006; }
-        .rank-2 { background: linear-gradient(135deg, #e2e8f0, #64748b); color: #0f172a; }
-        .rank-3 { background: linear-gradient(135deg, #d97706, #92400e); color: #ffffff; }
-        
-        .ranking-row { height: 72px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 12px; }
-        .ranking-row:hover { background-color: rgba(99, 102, 241, 0.05) !important; transform: scale(1.003); }
-        .ranking-row.current-user { background-color: rgba(99, 102, 241, 0.1) !important; border-left: 4px solid #6366f1; }
-        
-        .xp-badge {
-            background: rgba(99, 102, 241, 0.12);
-            color: #4f46e5;
-            font-weight: 800;
-            border-radius: 8px;
-            border: 1px solid rgba(99, 102, 241, 0.25);
-        }
-        
-        .ranking-avatar {
-            width: 42px;
-            height: 42px;
-            min-width: 42px;
-            aspect-ratio: 1 / 1;
-            border-radius: 12px;
-            object-fit: cover;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 42px;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-        }
-        .ranking-list-scroll {
-            max-height: 860px;
-            overflow-y: auto;
-            overflow-x: auto;
-            border: 1px solid rgba(148, 163, 184, .16);
-            border-radius: 20px;
-        }
-        .user-name-cell { min-width: 0; width: 35%; }
-        .user-name-cell .username-text,
-        .user-name-cell .rank-meta {
-            display: block;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-            max-width: 260px;
-        }
-        .streak-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: .25rem;
-            margin-left: .35rem;
-            padding: .15rem .5rem;
-            border-radius: 999px;
-            font-size: .72rem;
-            font-weight: 800;
-            border: 1px solid rgba(148, 163, 184, .2);
-        }
-        .streak-fire { background: rgba(239,68,68,.12); color: #dc2626; border-color: rgba(239,68,68,.3); }
-        .streak-cold { background: rgba(14,165,233,.14); color: #0284c7; border-color: rgba(14,165,233,.3); }
-        .streak-neutral { background: rgba(148,163,184,.14); color: #64748b; }
-
-        .rank-threshold-list {
-            max-height: 340px;
-            overflow-y: auto;
-            border-radius: 16px;
-            padding: 0.5rem;
-        }
-        .rank-threshold-item {
-            padding: 0.65rem 0.85rem;
-            border-radius: 12px;
-            margin-bottom: 0.4rem;
-            background: rgba(148, 163, 184, 0.08);
-            border: 1px solid rgba(148, 163, 184, 0.15);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: all 0.2s ease;
-        }
-        .rank-threshold-item:hover {
-            background: rgba(99, 102, 241, 0.1);
-            border-color: rgba(99, 102, 241, 0.3);
-        }
-
-        .user-of-day-card {
-            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-radius: 20px;
-        }
-
-        /* Dark Theme Support */
-        [data-bs-theme="dark"] .ranking-stat,
-        body.dark-mode .ranking-stat,
-        body.dark-theme .ranking-stat {
-            background: rgba(15, 23, 42, 0.85) !important;
-            border-color: rgba(255, 255, 255, 0.12) !important;
-        }
-        [data-bs-theme="dark"] .ranking-stat .stat-num,
-        body.dark-mode .ranking-stat .stat-num,
-        body.dark-theme .ranking-stat .stat-num {
-            color: #ffffff !important;
-        }
-        [data-bs-theme="dark"] .ranking-stat .stat-title,
-        body.dark-mode .ranking-stat .stat-title,
-        body.dark-theme .ranking-stat .stat-title {
-            color: #94a3b8 !important;
-        }
-
-        [data-bs-theme="dark"] .podium-card,
-        body.dark-mode .podium-card,
-        body.dark-theme .podium-card {
-            background: rgba(15, 23, 42, 0.85);
-            border-color: rgba(255, 255, 255, 0.12);
-            color: #f8fafc;
-        }
-        [data-bs-theme="dark"] .podium-card-1,
-        body.dark-mode .podium-card-1,
-        body.dark-theme .podium-card-1 {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(15, 23, 42, 0.9) 100%);
-            border-color: rgba(245, 158, 11, 0.6);
-            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.15);
-        }
-        [data-bs-theme="dark"] .xp-badge,
-        body.dark-mode .xp-badge,
-        body.dark-theme .xp-badge {
-            background: rgba(99, 102, 241, 0.2);
-            color: #a5b4fc;
-            border-color: rgba(99, 102, 241, 0.4);
-        }
-        [data-bs-theme="dark"] .rank-threshold-item,
-        body.dark-mode .rank-threshold-item,
-        body.dark-theme .rank-threshold-item {
-            background: rgba(15, 23, 42, 0.6);
-            border-color: rgba(255, 255, 255, 0.08);
-            color: #f8fafc;
-        }
-        
-        #rankingFiltersCard {
-            background: var(--panel-bg, #ffffff);
-            border: 1px solid var(--border-color, #e2e8f0) !important;
-        }
-        body.dark-mode #rankingFiltersCard,
-        [data-bs-theme="dark"] #rankingFiltersCard {
-            background: #1e293b;
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-        body.dark-mode .ranking-box-stat,
-        [data-bs-theme="dark"] .ranking-box-stat {
-            background: rgba(15, 23, 42, 0.6) !important;
-            border-color: rgba(255, 255, 255, 0.08) !important;
-            color: #f8fafc !important;
-        }
-        body.dark-mode .ranking-box-stat .h5,
-        [data-bs-theme="dark"] .ranking-box-stat .h5 {
-            color: #ffffff !important;
-        }
-        body.dark-mode .table-light,
-        [data-bs-theme="dark"] .table-light {
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-        }
-        body.dark-mode .table-light th,
-        [data-bs-theme="dark"] .table-light th {
-            background-color: #1e293b !important;
-            color: #cbd5e1 !important;
-        }
-
-        @media (max-width: 991.98px) {
-            .ranking-hero { grid-template-columns: 1fr; }
-            .ranking-stats-strip { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 767.98px) {
-            .ranking-table { min-width: 740px; }
-        }
-    </style>
+    <?php renderAppThemeStyles(['assets/css/learning-layout.css']); ?>
 </head>
 <body>
 
@@ -356,18 +69,14 @@ $rankProgress = $nextXp ? round(($currentXp / $nextXp) * 100) : 100;
         <div class="main-container">
             <?php include 'includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-ranking">
                 <div class="container-fluid p-0 ranking-shell">
-                    
+
                     <!-- Hero Banner -->
-                    <div class="ranking-hero mb-4 animate-in">
+                    <section class="ranking-hero ranking-intro mb-4" aria-labelledby="rankingTitle">
                         <div>
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="badge bg-primary bg-opacity-20 text-primary fw-bold px-3 py-1 rounded-pill">
-                                    <i class="bi bi-trophy-fill me-1"></i>Liga ZSEM Tech
-                                </span>
-                            </div>
-                            <h2 class="fw-black mb-1"><i class="bi bi-award-fill text-primary me-2"></i>Ranking Użytkowników</h2>
+                            <span class="section-kicker"><i class="bi bi-trophy" aria-hidden="true"></i> Liga ZSEM Tech</span>
+                            <h1 class="app-page-title mb-2" id="rankingTitle">Ranking użytkowników</h1>
                             <p class="text-muted mb-0">Zdobywaj punkty XP z testów CKE, buduj serie wyników i awansuj w klasyfikacji szkół.</p>
                         </div>
                         <div class="ranking-stats-strip">
@@ -384,7 +93,7 @@ $rankProgress = $nextXp ? round(($currentXp / $nextXp) * 100) : 100;
                                 <div class="stat-num"><?php echo (int)$currentTests; ?></div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
                     <!-- ── Dynamic Ranking Filters (R6) ── -->
                     <div class="card border-0 shadow-sm rounded-4 mb-4" id="rankingFiltersCard">
@@ -634,13 +343,13 @@ $rankProgress = $nextXp ? round(($currentXp / $nextXp) * 100) : 100;
 
                         <!-- Right Sidebar Column (User Stats Widget + Rank Thresholds) -->
                         <div class="col-xl-3 col-lg-4 ranking-sidebar">
-                            
+
                             <!-- User Stats Widget -->
                             <div class="dashboard-panel mb-4 animate-in user-rank-widget" style="border-top: 4px solid var(--primary-color);">
                                 <div class="text-center py-2">
                                     <div class="display-5 fw-900 text-primary mb-0"><?php echo $userRankingApplies ? '#' . (int)$userRank : 'Nie dotyczy'; ?></div>
                                     <p class="text-muted fw-bold small text-uppercase letter-spacing-1">Twoja Pozycja</p>
-                                    
+
                                     <div class="row g-2 mt-3">
                                         <div class="col-6">
                                             <div class="ranking-box-stat rounded-3 p-3 border bg-body-tertiary">
@@ -655,7 +364,7 @@ $rankProgress = $nextXp ? round(($currentXp / $nextXp) * 100) : 100;
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <?php if ($userRankingApplies && $nextXp): ?>
                                     <div class="mt-4 text-start">
                                         <div class="d-flex justify-content-between mb-2">

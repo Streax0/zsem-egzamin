@@ -74,6 +74,8 @@ $base_url = '../';
             text-shadow: 0 0 12px rgba(239,68,68,0.7);
         }
     </style>
+    <link rel="stylesheet" href="../assets/css/zsem-fonts.css">
+    <link rel="stylesheet" href="../assets/css/shared.css">
 </head>
 <body class="bg-body-tertiary">
 

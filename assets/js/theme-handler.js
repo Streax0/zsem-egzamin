@@ -9,36 +9,15 @@
     window.__zsemThemeHandlerLoaded = true;
     document.documentElement.classList.add('js-enabled');
 
-    // Immediate early theme application to prevent FOUC when browser prefers dark mode
-    (function initEarlyTheme() {
-        try {
-            const m = document.cookie.match(/(?:^|;\s*)user_theme=([^;]*)/);
-            const savedTheme = m ? decodeURIComponent(m[1]) : (window.localStorage ? window.localStorage.getItem('user_theme') : null) || 'auto';
-            const mExp = document.cookie.match(/(?:^|;\s*)user_theme_explicit=([^;]*)/);
-            const explicitTheme = (mExp ? decodeURIComponent(mExp[1]) : (window.localStorage ? window.localStorage.getItem('user_theme_explicit') : null)) === '1';
-            const systemPrefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            const isDark = (savedTheme === 'dark') || ((!explicitTheme || savedTheme === 'auto') && systemPrefersDark);
-            if (isDark) {
-                document.documentElement.classList.add('dark-mode');
-                document.documentElement.setAttribute('data-bs-theme', 'dark');
-                document.documentElement.style.colorScheme = 'dark';
-                if (document.body) {
-                    document.body.classList.add('dark-mode');
-                    document.body.classList.remove('light-mode');
-                    document.body.setAttribute('data-bs-theme', 'dark');
-                }
-            } else {
-                document.documentElement.classList.remove('dark-mode');
-                document.documentElement.setAttribute('data-bs-theme', 'light');
-                document.documentElement.style.colorScheme = 'light';
-                if (document.body) {
-                    document.body.classList.remove('dark-mode');
-                    document.body.classList.add('light-mode');
-                    document.body.setAttribute('data-bs-theme', 'light');
-                }
-            }
-        } catch (e) {}
-    })();
+    function applyLightTheme() {
+        for (const element of [document.documentElement, document.body].filter(Boolean)) {
+            element.classList.remove('dark-mode');
+            element.classList.add('light-mode');
+            element.setAttribute('data-bs-theme', 'light');
+            element.style.colorScheme = 'light';
+        }
+    }
+    applyLightTheme();
 
     // Ensure DevTools guard is loaded and active across the platform
     if (!window.__zsemDevToolsGuardLoaded) {
@@ -69,7 +48,6 @@
         'dashboard_view',
         'default_test_mode',
         'external_new_tab',
-        'welcome_banner_style'
     ];
 
     function setCookie(name, value, days) {
@@ -157,14 +135,6 @@
         });
     }
 
-    function applyWelcomeBannerStylePreference() {
-        if (!bodyReady()) return;
-        const allowed = ['gradient', 'pure', 'aurora', 'glass'];
-        const style = allowed.includes(getPreference('welcome_banner_style', 'gradient')) ? getPreference('welcome_banner_style', 'gradient') : 'gradient';
-        document.body.classList.remove('welcome-style-gradient', 'welcome-style-pure', 'welcome-style-aurora', 'welcome-style-glass');
-        document.body.classList.add('welcome-style-' + style);
-    }
-
     function applyDashboardViewPreference() {
         if (!bodyReady()) return;
         const allowed = ['balanced', 'learning', 'compact'];
@@ -209,26 +179,16 @@
         if (getCookie('cookie_consent') === 'rejected') {
             preferenceCookieNames.forEach(deleteCookie);
         }
-        const explicitTheme = getPreference('user_theme_explicit', '0') === '1';
-        const savedTheme = getPreference('user_theme', 'auto');
-        const systemPrefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        const isDark = (savedTheme === 'dark') || ((!explicitTheme || savedTheme === 'auto') && systemPrefersDark);
-        const theme = isDark ? 'dark' : 'light';
+        applyLightTheme();
         const fontSize = getPreference('user_font_size', '16');
         const density = getPreference('user_density', 'comfortable');
-        const accent = getPreference('user_accent', '#3b82f6');
-        const secondaryAccent = getPreference('user_accent_secondary', '#10b981');
+        const accent = '#b8472a';
+        const secondaryAccent = '#81b29a';
         const reduceMotion = getPreference('reduce_motion', '0') === '1';
 
         const cleanPrimary = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : '#3b82f6';
         const cleanSecondary = /^#[0-9a-fA-F]{6}$/.test(secondaryAccent) ? secondaryAccent : '#10b981';
 
-        document.body.classList.toggle('dark-mode', theme === 'dark');
-        document.body.classList.toggle('light-mode', theme !== 'dark');
-        document.body.setAttribute('data-bs-theme', theme);
-        document.documentElement.classList.toggle('dark-mode', theme === 'dark');
-        document.documentElement.setAttribute('data-bs-theme', theme);
-        document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.style.fontSize = (/^(14|16|18)$/.test(fontSize) ? fontSize : '16') + 'px';
         document.documentElement.style.setProperty('--primary-color', cleanPrimary);
         document.documentElement.style.setProperty('--kolor-glowy', cleanPrimary);
@@ -241,7 +201,6 @@
 
         applyDefaultTestModePreference();
         applyDashboardViewPreference();
-        applyWelcomeBannerStylePreference();
         applyExternalLinkPreference();
         window.syncSettingsPreferencePanel?.();
     }
@@ -535,70 +494,8 @@
             observer.observe(root, { childList: true, subtree: true });
         }
         initTransitionsAndPrefetch();
-        if (window.matchMedia) {
-            try {
-                const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-                const handleThemeChange = () => {
-                    const explicitTheme = getPreference('user_theme_explicit', '0') === '1';
-                    const savedTheme = getPreference('user_theme', 'auto');
-                    if (!explicitTheme || savedTheme === 'auto') {
-                        applySettings();
-                    }
-                };
-                if (typeof mediaQuery.addEventListener === 'function') {
-                    mediaQuery.addEventListener('change', handleThemeChange);
-                } else if (typeof mediaQuery.addListener === 'function') {
-                    mediaQuery.addListener(handleThemeChange);
-                }
-            } catch (e) {
-                // Fallback for older browsers
-            }
-        }
+
     });
-
-    window.updateThemeSetting = function(theme) {
-        if (theme === 'auto') {
-            setPreference('user_theme', 'auto');
-            setPreference('user_theme_explicit', '1');
-            const systemPrefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            if (systemPrefersDark) {
-                setPreference('user_accent', '#6366f1');
-                setPreference('welcome_banner_style', 'glass');
-            } else {
-                setPreference('user_accent', '#3b82f6');
-                setPreference('welcome_banner_style', 'gradient');
-            }
-        } else {
-            const isDark = theme === 'dark';
-            setPreference('user_theme', isDark ? 'dark' : 'light');
-            setPreference('user_theme_explicit', '1');
-
-            if (isDark) {
-                setPreference('user_accent', '#6366f1'); // domyślny akcent ciemnego motywu
-                setPreference('welcome_banner_style', 'glass');
-            } else {
-                setPreference('user_accent', '#3b82f6'); // domyślny akcent jasnego motywu
-                setPreference('welcome_banner_style', 'gradient');
-            }
-        }
-
-        applySettings();
-
-        // Zaktualizuj elementy interfejsu (jeśli jesteśmy w panelu ustawień)
-        const isCurrentDark = document.body && document.body.classList.contains('dark-mode');
-        if (typeof window.syncAccentUi === 'function') {
-            window.syncAccentUi(isCurrentDark ? '#6366f1' : '#3b82f6');
-        }
-        if (typeof window.syncWelcomeBannerStyleUi === 'function') {
-            window.syncWelcomeBannerStyleUi(isCurrentDark ? 'glass' : 'gradient');
-            const welcomeStyleSelect = document.getElementById('welcomeBannerStyleSelect');
-            if (welcomeStyleSelect) {
-                welcomeStyleSelect.value = isCurrentDark ? 'glass' : 'gradient';
-            }
-        }
-
-        window.testPreferenceFeedback?.('Motyw zapisany (przywrócono domyślne opcje motywu).');
-    };
 
     window.updateFontSizeSetting = function(size) {
         setPreference('user_font_size', /^(14|16|18)$/.test(size) ? size : '16');
@@ -610,31 +507,6 @@
         setPreference('user_density', density === 'compact' ? 'compact' : 'comfortable');
         applySettings();
         window.testPreferenceFeedback?.('Gęstość interfejsu zapisana.');
-    };
-
-    window.updateAccentSetting = function(accent) {
-        setPreference('user_accent', /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : '#3b82f6');
-        applySettings();
-        window.testPreferenceFeedback?.('Kolor główny zapisany.');
-    };
-
-    window.updateSecondaryAccentSetting = function(accent) {
-        setPreference('user_accent_secondary', /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : '#10b981');
-        applySettings();
-        window.testPreferenceFeedback?.('Drugi kolor akcentu zapisany.');
-    };
-
-    window.previewAccentColors = function(primary, secondary) {
-        if (primary && /^#[0-9a-fA-F]{6}$/.test(primary)) {
-            document.documentElement.style.setProperty('--primary-color', primary);
-            document.documentElement.style.setProperty('--kolor-glowy', primary);
-            document.documentElement.style.setProperty('--accent-primary', primary);
-        }
-        if (secondary && /^#[0-9a-fA-F]{6}$/.test(secondary)) {
-            document.documentElement.style.setProperty('--secondary-color', secondary);
-            document.documentElement.style.setProperty('--kolor-drugi', secondary);
-            document.documentElement.style.setProperty('--accent-secondary', secondary);
-        }
     };
 
     window.updateReduceMotionSetting = function(enabled) {
@@ -657,14 +529,6 @@
         applyDefaultTestModePreference();
         applySettings();
         window.testPreferenceFeedback?.('Domyślny tryb testu zapisany.');
-    };
-
-    window.updateWelcomeBannerStyleSetting = function(style) {
-        const allowed = ['gradient', 'pure', 'aurora', 'glass'];
-        setPreference('welcome_banner_style', allowed.includes(style) ? style : 'gradient');
-        applyWelcomeBannerStylePreference();
-        applySettings();
-        window.testPreferenceFeedback?.('Styl baneru powitalnego zapisany.');
     };
 
     window.updateNotifyActivitySetting = function(enabled) {

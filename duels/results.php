@@ -112,14 +112,15 @@ unset($answerRow);
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/devtools-guard.js', '..')); ?>"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js', '..')); ?>"></script>
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
+    <?php renderAppThemeStyles([], '..'); ?>
 </head>
 <body>
     <div class="dashboard-layout">
         <?php include '../includes/sidebar.php'; ?>
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-result">
                 <div class="container-fluid py-4">
                     
                     <div class="row justify-content-center">

@@ -133,6 +133,7 @@ $csrf_token = generateCsrfToken();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="../assets/css/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/zsem-fonts.css">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/auth.css', '..')); ?>">
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
@@ -155,7 +156,8 @@ $csrf_token = generateCsrfToken();
                     <span>ZSEM Tech</span>
                 </a>
                 <div class="mt-4">
-                    <h1>Dołącz do panelu nauki</h1>
+                    <span class="auth-kicker">Darmowe konto · Start nauki</span>
+                    <h1>Dołącz do <em>panelu</em> nauki</h1>
                     <p class="text-muted fs-5 mb-0">Załóż darmowe konto, rozwiązuj testy zawodowe, zdobywaj poziomy XP i rywalizuj w duelach z klasą.</p>
                 </div>
             </div>

@@ -153,7 +153,7 @@
         setupServiceWorkerListener() {
             if ('serviceWorker' in navigator) {
                 const swPath = (window.__ZSEM_BASE_URL || '/') + 'sw.js';
-                navigator.serviceWorker.register(swPath, { scope: (window.__ZSEM_BASE_URL || '/') }).catch((err) => {
+                navigator.serviceWorker.register(swPath, { scope: (window.__ZSEM_BASE_URL || '/'), updateViaCache: 'none' }).catch((err) => {
                     console.warn('[OfflineEngine] Service worker registration non-fatal notice:', err);
                 });
                 navigator.serviceWorker.addEventListener('message', (event) => {

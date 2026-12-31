@@ -72,14 +72,14 @@ include 'includes/header.php';
     <?php include 'includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include 'includes/topbar.php'; ?>
-        <main class="content-body" id="main-content">
+        <main class="content-body app-page page-courses" id="main-content">
             <div class="container-fluid p-0">
-                <section class="course-hero p-4 p-md-5 mb-4">
+                <section class="course-hero course-intro mb-4" aria-labelledby="coursesTitle">
                     <div class="row align-items-center g-4">
                         <div class="col-lg-8">
-                            <span class="badge text-bg-primary mb-3"><i class="bi bi-mortarboard-fill me-1"></i>Strefa nauki</span>
-                            <h1 class="h2 fw-bold mb-2">Kursy z jasną ścieżką postępu</h1>
-                            <p class="mb-0" style="color: #cbd5e1; font-size: 1.05rem; line-height: 1.6;">Materiały, quizy, laboratoria oraz sprawdzone kursy zewnętrzne. Twój postęp zapisuje się po każdym ukończonym etapie.</p>
+                            <span class="section-kicker"><i class="bi bi-mortarboard" aria-hidden="true"></i> Strefa nauki</span>
+                            <h1 class="app-page-title mb-2" id="coursesTitle">Kursy z jasną ścieżką postępu</h1>
+                            <p class="mb-0">Materiały, quizy, laboratoria oraz sprawdzone kursy zewnętrzne. Twój postęp zapisuje się po każdym ukończonym etapie.</p>
                         </div>
                         <div class="col-lg-4">
                             <form method="get" action="courses.php" class="input-group input-group-lg">
@@ -91,7 +91,7 @@ include 'includes/header.php';
                 </section>
 
                 <?php if ($allCategories || $filterDifficulty !== ''): ?>
-                <div class="d-flex flex-wrap gap-2 mb-3">
+                <div class="course-filter-bar d-flex flex-wrap gap-2 mb-3">
                     <?php if ($filterDifficulty !== '' || $filterCategory !== ''): ?><a class="btn btn-sm btn-outline-secondary" href="courses.php<?php echo $search !== '' ? '?q=' . urlencode($search) : ''; ?>">Wyczyść filtry</a><?php endif; ?>
                     <?php foreach (['beginner' => 'Początkujący', 'intermediate' => 'Średniozaawansowany', 'advanced' => 'Zaawansowany'] as $dv => $dl): ?>
                         <a class="btn btn-sm <?php echo $filterDifficulty === $dv ? 'btn-primary' : 'btn-outline-primary'; ?>" href="?<?php echo htmlspecialchars(http_build_query(array_filter(['q' => $search, 'difficulty' => $filterDifficulty === $dv ? '' : $dv, 'category' => $filterCategory])), ENT_QUOTES, 'UTF-8'); ?>"><?php echo $dl; ?></a>
@@ -177,13 +177,7 @@ include 'includes/header.php';
                 <?php if ($pages > 1): ?>
                     <nav class="mt-4" aria-label="Strony kursów">
                         <ul class="pagination justify-content-center mb-0">
-                            <?php for ($number = 1; $number <= $pages; $number++): ?>
-                                <?php if ($number === 1 || $number === $pages || abs($number - $page) <= 2): ?>
-                                    <li class="page-item <?php echo $number === $page ? 'active' : ''; ?>"><a class="page-link" href="?<?php echo htmlspecialchars(http_build_query(['q' => $search, 'page' => $number]), ENT_QUOTES, 'UTF-8'); ?>"><?php echo $number; ?></a></li>
-                                <?php elseif ($number === 2 || $number === $pages - 1): ?>
-                                    <li class="page-item disabled"><span class="page-link">…</span></li>
-                                <?php endif; ?>
-                            <?php endfor; ?>
+                            <?php renderPaginationItems($page, $pages, ['q' => $search, 'difficulty' => $filterDifficulty, 'category' => $filterCategory]); ?>
                         </ul>
                     </nav>
                 <?php endif; ?>

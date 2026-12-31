@@ -160,67 +160,22 @@ usort($filteredQuestions, function($a, $b) use ($userProgress) {
 $pageTitle = 'Postęp w nauce';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-    .progress-bar { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-    .status-badge { font-size: 0.75rem; padding: 0.4em 0.8em; border-radius: 8px; font-weight: 600; }
-    .question-item { cursor: pointer; transition: background 0.2s; }
-    .question-item:hover { background-color: rgba(59, 130, 246, 0.04) !important; }
-    .dashboard-panel { border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    .category-badge { font-size: 0.65rem; padding: 0.2rem 0.5rem; border-radius: 6px; }
-    .stat-highlight { font-size: 2rem; font-weight: 800; line-height: 1; }
-    .question-details {
-        background: var(--panel-bg, #fff) !important;
-        border: 1px solid var(--border-color, #e5e7eb);
-        border-radius: 16px;
-        box-shadow: 0 12px 32px rgba(15, 23, 42, .08);
-        color: var(--text-main, #0f172a);
-    }
-    .question-details h6 {
-        font-weight: 800;
-        line-height: 1.45;
-        margin-bottom: 1rem;
-        color: var(--text-main, #0f172a);
-    }
-    .question-details .form-check {
-        margin: 0 0 .55rem;
-        padding: .7rem .85rem .7rem 2.35rem;
-        border: 1px solid var(--border-color, #e5e7eb);
-        border-radius: 12px;
-        background: color-mix(in srgb, var(--panel-bg, #fff) 92%, #f8fafc);
-    }
-    .question-details .form-check-label {
-        color: var(--text-main, #0f172a);
-        line-height: 1.35;
-        overflow-wrap: anywhere;
-    }
-    .question-details .alert-info {
-        border: 1px solid rgba(37, 99, 235, .16);
-        background: rgba(37, 99, 235, .08);
-        color: var(--text-main, #0f172a);
-    }
-    body.dark-mode .question-details {
-        background: #111827 !important;
-        border-color: rgba(148, 163, 184, .22);
-        box-shadow: 0 16px 34px rgba(0, 0, 0, .26);
-    }
-    body.dark-mode .question-details .form-check {
-        background: rgba(15, 23, 42, .58);
-        border-color: rgba(148, 163, 184, .22);
-    }
-</style>
+
 HTML;
+$extraCss[] = 'assets/css/account-layout.css';
 include '../includes/header.php';
-?>    <div class="dashboard-layout">
+?>
+    <div class="dashboard-layout">
         <?php include '../includes/sidebar.php'; ?>
 
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-progress">
                 <div class="container-fluid p-0">
 
                     <!-- Header Breadcrumb Strip -->
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 workspace-intro">
                         <div>
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 <span class="badge bg-primary bg-opacity-15 text-primary rounded-pill px-3 py-1 fw-bold">
@@ -230,7 +185,7 @@ include '../includes/header.php';
                                     <?php echo htmlspecialchars($milestoneLabel); ?>
                                 </span>
                             </div>
-                            <h2 class="h3 fw-bold mb-0 text-main"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Postęp w nauce</h2>
+                            <h1 class="app-page-title mb-0">Postęp w nauce</h1>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <a href="../practice.php" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm">
@@ -266,25 +221,25 @@ include '../includes/header.php';
                                 <div class="progress-stats-bento">
                                     <div class="progress-stat-card">
                                         <div class="progress-stat-label"><i class="bi bi-check2-circle text-success"></i> Opanowane</div>
-                                        <div class="progress-stat-value text-success"><?php echo $masteredCount; ?> <span class="fs-6 text-white text-opacity-50">/ <?php echo $totalQuestions; ?></span></div>
+                                        <div class="progress-stat-value"><?php echo $masteredCount; ?> <span class="progress-stat-total">/ <?php echo $totalQuestions; ?></span></div>
                                         <div class="progress-stat-sub"><?php echo $masteredPct; ?>% całości pytań</div>
                                     </div>
 
                                     <div class="progress-stat-card">
                                         <div class="progress-stat-label"><i class="bi bi-hourglass-split text-warning"></i> W trakcie</div>
-                                        <div class="progress-stat-value text-warning"><?php echo $inProgressCount; ?></div>
+                                        <div class="progress-stat-value"><?php echo $inProgressCount; ?></div>
                                         <div class="progress-stat-sub"><?php echo $inProgressPct; ?>% rozpoczętych</div>
                                     </div>
 
                                     <div class="progress-stat-card">
                                         <div class="progress-stat-label"><i class="bi bi-inbox text-info"></i> Nowe pytania</div>
-                                        <div class="progress-stat-value text-white"><?php echo $notSeenCount; ?></div>
+                                        <div class="progress-stat-value"><?php echo $notSeenCount; ?></div>
                                         <div class="progress-stat-sub">Czeka na rozwiązanie</div>
                                     </div>
 
                                     <div class="progress-stat-card">
                                         <div class="progress-stat-label"><i class="bi bi-bullseye text-primary"></i> Skuteczność</div>
-                                        <div class="progress-stat-value text-info"><?php echo $globalAccuracy; ?>%</div>
+                                        <div class="progress-stat-value"><?php echo $globalAccuracy; ?>%</div>
                                         <div class="progress-stat-sub"><?php echo $totalCorrectAttempts; ?> / <?php echo $totalAttempts; ?> odpowiedzi</div>
                                     </div>
                                 </div>
@@ -371,7 +326,7 @@ include '../includes/header.php';
                                     <?php else: ?>
                                         <div class="p-3">
                                             <?php foreach ($topCategories as $catName => $percent): ?>
-                                                <?php 
+                                                <?php
                                                     $catStat = $globalCategoryStats[$catName] ?? ['correct' => 0, 'total' => 0];
                                                 ?>
                                                 <div class="progress-category-item">
@@ -412,7 +367,7 @@ include '../includes/header.php';
                                     <?php else: ?>
                                         <div class="p-3">
                                             <?php foreach ($weakCategories as $catName => $percent): ?>
-                                                <?php 
+                                                <?php
                                                     $catStat = $globalCategoryStats[$catName] ?? ['correct' => 0, 'total' => 0];
                                                 ?>
                                                 <div class="progress-category-item">
@@ -466,7 +421,7 @@ include '../includes/header.php';
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php 
+                                            <?php
                                             $qIndex = 0;
                                             foreach ($filteredQuestions as $question):
                                                 $qId = $question['id'];
@@ -626,9 +581,9 @@ include '../includes/header.php';
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            <?php 
+                                            <?php
                                                 $qIndex++;
-                                            endforeach; 
+                                            endforeach;
                                             ?>
                                         </tbody>
                                     </table>
@@ -651,7 +606,7 @@ include '../includes/header.php';
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js')); ?>"></script>
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Toggle question details

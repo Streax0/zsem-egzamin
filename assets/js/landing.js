@@ -1,238 +1,415 @@
 /**
- * Landing Page Interactive Script - ZSEM Tech (2026)
+ * ZSEM Tech – landing page interactions.
+ * Adapted from the new landing design: navigation, scroll progress, back-to-top,
+ * reveal/scroll-blur animations, gentle parallax/tilt (pointer + motion guarded)
+ * and the infinite testimonials carousel. No dependencies.
  */
-document.addEventListener('DOMContentLoaded', function() {
+(function () {
     'use strict';
 
-    // 1. Hero Stage Interactive Quiz Switcher & Real-time Explanations
-    const quizQuestions = {
-        'inf03': {
-            badge: 'INF.03 / Bazy danych',
-            meter: '75%',
-            question: 'Jaką rolę pełni klucz obcy (FOREIGN KEY) w relacyjnej bazie danych?',
-            options: [
-                { letter: 'A', text: 'Szyfruje wybrane kolumny w tabeli', correct: false, explanation: 'Klucze obce nie służą do kryptografii ani szyfrowania tabel.' },
-                { letter: 'B', text: 'Łączy tabele i wymusza integralność referencyjną', correct: true, explanation: 'Świetnie! Klucz obcy definiuje relację pomiędzy tabelami i zapobiega powstawaniu osieroconych rekordów.' },
-                { letter: 'C', text: 'Automatycznie usuwa zduplikowane rekordy', correct: false, explanation: 'Unikalność wierszy gwarantuje PRIMARY KEY lub klauzula UNIQUE / DISTINCT.' },
-                { letter: 'D', text: 'Zmienia dynamicznie typ danych w zapytaniu', correct: false, explanation: 'Konwersja typów danych realizowana jest za pomocą funkcji CAST() lub CONVERT().' }
-            ]
-        },
-        'inf02': {
-            badge: 'INF.02 / Sieci komputerowe',
-            meter: '85%',
-            question: 'Który protokół sieciowy odpowiada za automatyczną konfigurację adresacji IP w sieci LAN?',
-            options: [
-                { letter: 'A', text: 'DNS (Domain Name System)', correct: false, explanation: 'DNS odpowiada za tłumaczenie nazw domenowych na adresy IP (np. zsem.edu.pl -> IP).' },
-                { letter: 'B', text: 'DHCP (Dynamic Host Configuration Protocol)', correct: true, explanation: 'Poprawna odpowiedź! DHCP przydziela hostom adres IP, maskę podsieci, bramę domyślną i serwery DNS.' },
-                { letter: 'C', text: 'FTP (File Transfer Protocol)', correct: false, explanation: 'FTP służy do transferu plików pomiędzy klientem a serwerem.' },
-                { letter: 'D', text: 'SNMP (Simple Network Management Protocol)', correct: false, explanation: 'SNMP służy do monitorowania i zarządzania urządzeniami sieciowymi.' }
-            ]
-        },
-        'inf04': {
-            badge: 'INF.04 / Programowanie aplikacji',
-            meter: '65%',
-            question: 'Który paradygmat programowania obiektowego pozwala na ukrycie wewnętrznej implementacji klasy przed światem zewnętrznym?',
-            options: [
-                { letter: 'A', text: 'Polimorfizm (Polymorphism)', correct: false, explanation: 'Polimorfizm to zdolność obiektów różnych klas do reagowania na ten sam komunikat na właściwy sobie sposób.' },
-                { letter: 'B', text: 'Enkapsulacja / Hermetyzacja (Encapsulation)', correct: true, explanation: 'Dokładnie! Hermetyzacja ukrywa pola klasy za modyfikatorami dostępu (private/protected) i udostępnia gettery/settery.' },
-                { letter: 'C', text: 'Dziedziczenie (Inheritance)', correct: false, explanation: 'Dziedziczenie pozwala tworzyć nowe klasy na bazie klas nadrzędnych przejmując ich cechy i zachowania.' },
-                { letter: 'D', text: 'Serializacja (Serialization)', correct: false, explanation: 'Serializacja to przekształcenie obiektu w strumień bajtów w celu zapisu lub transmisji.' }
-            ]
-        },
-        'ee09': {
-            badge: 'EE.09 / Tworzenie stron',
-            meter: '60%',
-            question: 'W języku JavaScript, która metoda dodaje jeden lub więcej elementów na końcu tablicy?',
-            options: [
-                { letter: 'A', text: 'push()', correct: true, explanation: 'Brawo! Metoda push() dodaje elementy na koniec tablicy i zwraca jej nową długość.' },
-                { letter: 'B', text: 'pop()', correct: false, explanation: 'Metoda pop() usuwa ostatni element z tablicy i go zwraca.' },
-                { letter: 'C', text: 'shift()', correct: false, explanation: 'Metoda shift() usuwa pierwszy element z tablicy (indeks 0).' },
-                { letter: 'D', text: 'unshift()', correct: false, explanation: 'Metoda unshift() dodaje nowe elementy na początku tablicy.' }
-            ]
-        }
+    const header = document.querySelector('.nav')?.closest('header') || document.querySelector('body > header');
+    const progress = document.querySelector('.progress');
+    const menuButton = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    const backToTop = document.querySelector('.back-to-top');
+    const footer = document.querySelector('body > footer');
+    const carouselControl = document.querySelector('.carousel-control');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduceMotion = reduceMotionQuery.matches;
+    if (typeof reduceMotionQuery.addEventListener === 'function') {
+        reduceMotionQuery.addEventListener('change', (event) => { reduceMotion = event.matches; });
+    }
+
+    /* ---------- Mobile menu ---------- */
+    const setMenu = (open) => {
+        if (!navLinks || !menuButton) return;
+        navLinks.classList.toggle('open', open);
+        menuButton.setAttribute('aria-expanded', String(open));
+    };
+    if (menuButton && navLinks) {
+        menuButton.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+        navLinks.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !navLinks.classList.contains('open')) return;
+            setMenu(false);
+            menuButton.focus();
+        });
+    }
+
+    /* ---------- Section spy ---------- */
+    const spy = navLinks
+        ? [...navLinks.querySelectorAll('a:not(.btn)')]
+            .map((link) => ({ link, section: document.querySelector(link.getAttribute('href')) }))
+            .filter((item) => item.section)
+        : [];
+    const markSection = () => {
+        if (!spy.length) return;
+        const line = window.innerHeight * 0.4;
+        spy.forEach(({ link, section }) => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= line && rect.bottom > line) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        });
     };
 
-    const stageContainer = document.querySelector('.landing-stage');
-    if (stageContainer) {
-        const badgeEl = stageContainer.querySelector('.stage-category-label');
-        const meterEl = stageContainer.querySelector('.stage-meter span');
-        const questionEl = stageContainer.querySelector('.stage-q-title');
-        const optionsEl = stageContainer.querySelector('.stage-options');
-        const tabs = stageContainer.querySelectorAll('.stage-tab-btn');
-
-        let feedbackBox = stageContainer.querySelector('.stage-feedback');
-        if (!feedbackBox) {
-            feedbackBox = document.createElement('div');
-            feedbackBox.className = 'stage-feedback';
-            stageContainer.querySelector('.stage-question').appendChild(feedbackBox);
-        }
-
-        function showFeedback(text, type) {
-            feedbackBox.textContent = text;
-            feedbackBox.className = 'stage-feedback visible ' + type;
-        }
-
-        function renderQuestion(key) {
-            const data = quizQuestions[key];
-            if (!data) return;
-
-            if (badgeEl) badgeEl.textContent = data.badge;
-            if (meterEl) meterEl.style.width = data.meter;
-            if (questionEl) questionEl.textContent = data.question;
-
-            if (feedbackBox) {
-                feedbackBox.className = 'stage-feedback';
-                feedbackBox.textContent = '';
-            }
-
-            if (optionsEl) {
-                optionsEl.innerHTML = '';
-                data.options.forEach((opt, idx) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'stage-option-btn' + (opt.correct ? ' is-target-correct' : '');
-                    btn.setAttribute('data-opt', idx);
-                    btn.innerHTML = `<span class="opt-letter">${opt.letter}</span> <span class="opt-text">${opt.text}</span>`;
-                    
-                    btn.addEventListener('click', function() {
-                        // Reset previous choice styling
-                        optionsEl.querySelectorAll('.stage-option-btn').forEach(b => {
-                            b.classList.remove('is-selected-correct', 'is-selected-wrong');
-                        });
-                        
-                        if (opt.correct) {
-                            btn.classList.add('is-selected-correct');
-                            showFeedback('✓ ' + opt.explanation, 'success');
-                        } else {
-                            btn.classList.add('is-selected-wrong');
-                            showFeedback('✕ ' + opt.explanation, 'error');
-                        }
-                    });
-                    optionsEl.appendChild(btn);
-                });
-            }
-        }
-
-        // Attach click listeners to tabs
-        tabs.forEach(tab => {
-            tab.addEventListener('click', function() {
-                tabs.forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                this.classList.add('active');
-                this.setAttribute('aria-selected', 'true');
-                const cat = this.getAttribute('data-cat');
-                renderQuestion(cat);
-            });
+    /* ---------- Scroll progress, header state, back-to-top ---------- */
+    let footerHide = false;
+    const footerInViewport = () => {
+        if (!footer) return false;
+        const rect = footer.getBoundingClientRect();
+        return rect.top < window.innerHeight && rect.bottom > 0;
+    };
+    const updateBackToTop = () => {
+        if (!backToTop) return;
+        const show = window.scrollY > 500 && !footerHide;
+        backToTop.classList.toggle('show', show);
+        backToTop.classList.toggle('footer-hidden', footerHide);
+    };
+    if (footer) {
+        footer.addEventListener('mouseenter', () => {
+            footerHide = true;
+            updateBackToTop();
         });
-
-        // Initialize first tab
-        renderQuestion('inf03');
-    }
-
-    // 2. Format Access Code PIN (uppercase & alphanumeric filter)
-    const pinInput = document.getElementById('landingAccessCode');
-    if (pinInput) {
-        pinInput.addEventListener('input', function() {
-            const clean = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (this.value !== clean) {
-                this.value = clean;
-            }
+        footer.addEventListener('mouseleave', () => {
+            if (!footerInViewport()) footerHide = false;
+            updateBackToTop();
         });
     }
 
-    // 3. FAQ Accordion exclusive toggle (smooth closing of siblings)
-    const faqItems = document.querySelectorAll('.faq-accordion details');
-    faqItems.forEach(item => {
-        item.addEventListener('toggle', function() {
-            if (this.open) {
-                faqItems.forEach(other => {
-                    if (other !== this && other.open) {
-                        other.removeAttribute('open');
-                    }
-                });
-            }
-        });
-    });
-
-    // 4. Mobile Navigation Toggle & Backdrop Interaction
-    const navToggle = document.getElementById('landingNavToggle');
-    const mobileMenu = document.getElementById('landingMobileMenu');
-    if (navToggle && mobileMenu) {
-        function openMobileMenu() {
-            navToggle.classList.add('is-active');
-            navToggle.setAttribute('aria-expanded', 'true');
-            navToggle.setAttribute('aria-label', 'Zamknij menu nawigacji');
-            mobileMenu.classList.add('is-open');
-            mobileMenu.setAttribute('aria-hidden', 'false');
+    let scrollFrame = null;
+    const onScroll = () => {
+        markSection();
+        if (progress) {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            progress.style.setProperty('--p', max > 0 ? String(Math.min(1, Math.max(0, window.scrollY / max))) : '0');
         }
-
-        function closeMobileMenu() {
-            navToggle.classList.remove('is-active');
-            navToggle.setAttribute('aria-expanded', 'false');
-            navToggle.setAttribute('aria-label', 'Otwórz menu nawigacji');
-            mobileMenu.classList.remove('is-open');
-            mobileMenu.setAttribute('aria-hidden', 'true');
-        }
-
-        navToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const isOpen = mobileMenu.classList.contains('is-open');
-            if (isOpen) {
-                closeMobileMenu();
-            } else {
-                openMobileMenu();
-            }
+        if (header) header.classList.toggle('scrolled', window.scrollY > 8);
+        if (footerHide && !footerInViewport()) footerHide = false;
+        updateBackToTop();
+    };
+    const requestOnScroll = () => {
+        if (scrollFrame) return;
+        scrollFrame = requestAnimationFrame(() => {
+            scrollFrame = null;
+            onScroll();
         });
+    };
+    window.addEventListener('scroll', requestOnScroll, { passive: true });
+    window.addEventListener('resize', requestOnScroll);
+    onScroll();
 
-        // Close when clicking outside
-        document.addEventListener('click', function(e) {
-            if (mobileMenu.classList.contains('is-open') && !mobileMenu.contains(e.target) && !navToggle.contains(e.target)) {
-                closeMobileMenu();
-            }
-        });
-
-        // Close on Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
-                closeMobileMenu();
-                navToggle.focus();
-            }
-        });
-
-        // Close menu when a link inside is clicked
-        const mobileLinks = mobileMenu.querySelectorAll('a');
-        mobileLinks.forEach(link => {
-            link.addEventListener('click', function() {
-                closeMobileMenu();
-            });
-        });
-
-        // Auto close on window resize to desktop
-        window.addEventListener('resize', function() {
-            if (window.innerWidth >= 992 && mobileMenu.classList.contains('is-open')) {
-                closeMobileMenu();
-            }
-        });
-    }
-
-    // 5. Intersection Observer for Scroll Reveal Animations
-    const animatedElements = document.querySelectorAll('.reveal-on-scroll');
-    if ('IntersectionObserver' in window && animatedElements.length > 0) {
+    /* ---------- Reveal on scroll (with IO guard) ---------- */
+    const revealItems = document.querySelectorAll('.reveal, .rise, .split');
+    if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
+            entries.forEach((entry) => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
+                    entry.target.classList.add('in');
                     observer.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-        animatedElements.forEach(el => observer.observe(el));
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+        revealItems.forEach((item) => observer.observe(item));
     } else {
-        // Fallback for older browsers
-        animatedElements.forEach(el => el.classList.add('is-visible'));
+        revealItems.forEach((item) => item.classList.add('in'));
     }
-});
 
+    const blurTargets = document.querySelectorAll('main section h2, main section h3, main section p, main section blockquote, .hero h1, footer h4');
+    if ('IntersectionObserver' in window && !reduceMotion) {
+        const blurObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    blurObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.18, rootMargin: '0px 0px -10% 0px' });
+        blurTargets.forEach((text) => {
+            text.classList.add('scroll-blur');
+            blurObserver.observe(text);
+        });
+    }
+
+    /* ---------- Parallax (pointer devices, motion allowed) ---------- */
+    const canParallax = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion;
+    if (canParallax()) {
+        const parallaxSections = [...document.querySelectorAll('main > section'), footer].filter(Boolean);
+        const parallaxHeadings = new Map(parallaxSections.map((section) => [
+            section, [...section.querySelectorAll(':scope > .wrap h2, :scope > .wrap h1, :scope > .wrap h4')]
+        ]));
+        let parallaxFrame = null;
+        const updateParallax = () => {
+            parallaxFrame = null;
+            if (reduceMotion) return;
+            const viewportCenter = window.innerHeight / 2;
+            parallaxSections.forEach((section) => {
+                const rect = section.getBoundingClientRect();
+                if (rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
+                const distance = viewportCenter - (rect.top + rect.height / 2);
+                const headingOffset = Math.max(-22, Math.min(22, distance * 0.055));
+                const backgroundOffset = Math.max(-18, Math.min(18, distance * 0.035));
+                section.style.setProperty('--parallax-bg', `${backgroundOffset.toFixed(2)}px`);
+                parallaxHeadings.get(section).forEach((heading) => {
+                    heading.style.setProperty('--parallax-y', `${headingOffset.toFixed(2)}px`);
+                });
+            });
+        };
+        const requestParallax = () => {
+            if (parallaxFrame) return;
+            parallaxFrame = requestAnimationFrame(updateParallax);
+        };
+        window.addEventListener('scroll', requestParallax, { passive: true });
+        window.addEventListener('resize', requestParallax);
+        updateParallax();
+    }
+
+    /* ---------- Gentle card tilt (access cards, quotes) ---------- */
+    const canTilt = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion;
+
+    const accessGrid = document.querySelector('.access-grid');
+    if (accessGrid && canTilt()) {
+        let currentTiltCard = null;
+        let tiltFrame = null;
+        const resetTilt = (card) => {
+            card.classList.remove('is-tilting');
+            card.style.removeProperty('transform');
+        };
+        document.addEventListener('pointermove', (event) => {
+            if (!canTilt()) { if (currentTiltCard) resetTilt(currentTiltCard); return; }
+            const targetCard = event.target.closest?.('.access-card');
+            let hoveredCard = targetCard && accessGrid.contains(targetCard) ? targetCard : null;
+            if (currentTiltCard) {
+                const rect = currentTiltCard.getBoundingClientRect();
+                const insideCurrent = event.clientX >= rect.left && event.clientX <= rect.right
+                    && event.clientY >= rect.top && event.clientY <= rect.bottom;
+                if (insideCurrent) hoveredCard = currentTiltCard;
+            }
+            if (hoveredCard !== currentTiltCard) {
+                if (currentTiltCard) resetTilt(currentTiltCard);
+                currentTiltCard = hoveredCard;
+            }
+            if (!hoveredCard) return;
+            hoveredCard.classList.add('is-tilting');
+            if (tiltFrame) cancelAnimationFrame(tiltFrame);
+            tiltFrame = requestAnimationFrame(() => {
+                const rect = hoveredCard.getBoundingClientRect();
+                const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+                hoveredCard.style.setProperty(
+                    'transform',
+                    `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateZ(8px)`,
+                    'important'
+                );
+            });
+        }, { passive: true });
+        accessGrid.addEventListener('pointerleave', () => {
+            if (currentTiltCard) resetTilt(currentTiltCard);
+            currentTiltCard = null;
+        });
+    }
+
+    /* ---------- Testimonials carousel ---------- */
+    const quoteGrid = document.querySelector('.quote-grid');
+    if (quoteGrid) {
+        const originalQuotes = [...quoteGrid.querySelectorAll('.quote')];
+        const quoteCount = originalQuotes.length;
+        if (quoteCount > 0) {
+            const quoteViewport = document.createElement('div');
+            quoteViewport.className = 'quote-viewport';
+            const quoteTrack = document.createElement('div');
+            quoteTrack.className = 'quote-track';
+            const cloneQuote = (quote) => {
+                const clone = quote.cloneNode(true);
+                clone.classList.remove('reveal', 'in', 'scroll-blur');
+                clone.style.removeProperty('--d');
+                clone.querySelectorAll('.scroll-blur, .in').forEach((element) => {
+                    element.classList.remove('scroll-blur', 'in');
+                });
+                return clone;
+            };
+            originalQuotes.map(cloneQuote).forEach((clone) => quoteTrack.append(clone));
+            originalQuotes.forEach((quote) => quoteTrack.append(quote));
+            originalQuotes.map(cloneQuote).forEach((clone) => quoteTrack.append(clone));
+            quoteViewport.append(quoteTrack);
+            quoteGrid.append(quoteViewport);
+            const quoteCards = [...quoteTrack.children];
+
+            const originalStart = quoteCount;
+            let activeIndex = originalStart;
+            let carouselTimer = null;
+            let carouselAnimating = false;
+            let animationFallback = null;
+            let carouselPaused = reduceMotion || !carouselControl;
+            let interactionPaused = false;
+
+            const setControlLabel = () => {
+                if (!carouselControl) return;
+                const label = carouselPaused ? 'Wznów przesuwanie opinii' : 'Zatrzymaj przesuwanie opinii';
+                carouselControl.textContent = label;
+                carouselControl.setAttribute('aria-label', label);
+            };
+
+            const setCardWidth = () => {
+                const cardWidth = window.innerWidth <= 900
+                    ? quoteViewport.clientWidth
+                    : (quoteViewport.clientWidth - 208) / 3;
+                quoteCards.forEach((card) => {
+                    card.style.flexBasis = `${Math.max(220, cardWidth)}px`;
+                });
+            };
+
+            const updateQuoteClasses = () => {
+                quoteCards.forEach((card, index) => {
+                    card.classList.remove('is-active', 'is-side', 'is-distant');
+                    if (index === activeIndex) card.classList.add('is-active');
+                    else if (Math.abs(index - activeIndex) === 1) card.classList.add('is-side');
+                    else card.classList.add('is-distant');
+                });
+            };
+
+            const positionTrack = (animate = true) => {
+                const card = quoteCards[activeIndex];
+                if (!card) return;
+                const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+                const offset = cardCenter - quoteViewport.clientWidth / 2;
+                quoteTrack.style.transition = animate && !reduceMotion
+                    ? 'transform .85s var(--ease-out)'
+                    : 'none';
+                quoteTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
+                updateQuoteClasses();
+            };
+
+            const finishAnimation = () => {
+                if (animationFallback) {
+                    clearTimeout(animationFallback);
+                    animationFallback = null;
+                }
+                carouselAnimating = false;
+                if (activeIndex >= originalStart + quoteCount) activeIndex = originalStart;
+                if (activeIndex < originalStart) activeIndex = originalStart + quoteCount - 1;
+                quoteTrack.style.transition = 'none';
+                positionTrack(false);
+            };
+
+            const startAnimation = () => {
+                carouselAnimating = true;
+                if (animationFallback) clearTimeout(animationFallback);
+                if (reduceMotion) {
+                    finishAnimation();
+                    return;
+                }
+                animationFallback = setTimeout(finishAnimation, 1100);
+            };
+
+            const goToQuote = (direction) => {
+                if (carouselAnimating) return;
+                activeIndex += direction;
+                startAnimation();
+                positionTrack(true);
+            };
+
+            const goToIndex = (index) => {
+                if (carouselAnimating) return;
+                const normalizedIndex = ((index - originalStart) % quoteCount + quoteCount) % quoteCount;
+                activeIndex = originalStart + normalizedIndex;
+                startAnimation();
+                positionTrack(true);
+            };
+
+            quoteTrack.addEventListener('transitionend', (event) => {
+                if (event.propertyName !== 'transform') return;
+                finishAnimation();
+            });
+
+            const startCarousel = () => {
+                clearInterval(carouselTimer);
+                if (carouselPaused || interactionPaused || document.hidden || reduceMotion) return;
+                carouselTimer = setInterval(() => goToQuote(1), 5000);
+            };
+            const pauseCarousel = () => clearInterval(carouselTimer);
+
+            if (carouselControl) {
+                setControlLabel();
+                carouselControl.addEventListener('click', () => {
+                    carouselPaused = !carouselPaused;
+                    setControlLabel();
+                    if (carouselPaused) pauseCarousel();
+                    else startCarousel();
+                });
+            }
+
+            const setInteractionPaused = (paused) => {
+                interactionPaused = paused;
+                if (paused) pauseCarousel();
+                else startCarousel();
+            };
+
+            quoteGrid.addEventListener('pointerover', (event) => {
+                const quote = event.target.closest?.('.quote');
+                if (quote?.classList.contains('is-active')) pauseCarousel();
+            });
+            quoteGrid.addEventListener('pointerout', (event) => {
+                const quote = event.target.closest?.('.quote');
+                const relatedQuote = event.relatedTarget?.closest?.('.quote');
+                if (quote?.classList.contains('is-active') && relatedQuote !== quote && !interactionPaused) startCarousel();
+            });
+            quoteGrid.addEventListener('pointerleave', () => { if (!interactionPaused) startCarousel(); });
+            quoteGrid.addEventListener('focusin', (event) => {
+                if (event.target.closest?.('.quote') || event.target === carouselControl) setInteractionPaused(true);
+            });
+            quoteGrid.addEventListener('focusout', () => {
+                if (!quoteGrid.contains(document.activeElement)) setInteractionPaused(false);
+            });
+            quoteGrid.addEventListener('click', (event) => {
+                const quote = event.target.closest?.('.quote');
+                if (!quote || quote.classList.contains('is-active')) return;
+                const index = quoteCards.indexOf(quote);
+                if (index < 0) return;
+                const normalizedIndex = ((index - originalStart) % quoteCount + quoteCount) % quoteCount;
+                goToIndex(originalStart + normalizedIndex);
+                pauseCarousel();
+                interactionPaused = true;
+            });
+
+            let touchStartX = null;
+            quoteGrid.addEventListener('touchstart', (event) => {
+                touchStartX = event.touches[0].clientX;
+            }, { passive: true });
+            quoteGrid.addEventListener('touchend', (event) => {
+                if (touchStartX === null) return;
+                const dx = event.changedTouches[0].clientX - touchStartX;
+                touchStartX = null;
+                if (Math.abs(dx) < 40) return;
+                goToQuote(dx < 0 ? 1 : -1);
+                if (!carouselPaused) startCarousel();
+            }, { passive: true });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) pauseCarousel();
+                else startCarousel();
+            });
+
+            let carouselResizeFrame = null;
+            window.addEventListener('resize', () => {
+                if (carouselResizeFrame) return;
+                carouselResizeFrame = requestAnimationFrame(() => {
+                    carouselResizeFrame = null;
+                    setCardWidth();
+                    positionTrack(false);
+                });
+            });
+
+            setCardWidth();
+            positionTrack(false);
+            startCarousel();
+        }
+    }
+
+    /* ---------- Smooth in-page anchor focus handling (skip link / footer) ---------- */
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', () => {
+            if (link.classList.contains('back-to-top') || link.classList.contains('skip-link')) return;
+            setMenu(false);
+        });
+    });
+})();

@@ -176,7 +176,7 @@ include 'includes/header.php';
     </div>
 </header>
 
-<main class="course-player" data-course-player data-course-id="<?php echo $courseId; ?>" data-active-item-id="<?php echo $activeItemId; ?>" data-csrf-token="<?php echo htmlspecialchars(generateCsrfToken('course_progress'), ENT_QUOTES, 'UTF-8'); ?>" id="main-content">
+<main class="course-player page-reader" data-course-player data-course-id="<?php echo $courseId; ?>" data-active-item-id="<?php echo $activeItemId; ?>" data-csrf-token="<?php echo htmlspecialchars(generateCsrfToken('course_progress'), ENT_QUOTES, 'UTF-8'); ?>" id="main-content">
     
     <!-- Sidebar / Lesson Outline -->
     <aside class="course-player-sidebar" aria-label="Spis treści kursu">

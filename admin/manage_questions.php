@@ -476,229 +476,9 @@ if (is_array($rawFlash)) {
 $pageTitle = 'Zarządzanie Bazą Pytań JSON - ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-    /* KPI Cards Light Mode Default */
-    .kpi-card-questions {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 1.15rem 1.35rem;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-    }
-    .kpi-card-questions:hover {
-        border-color: #6366f1;
-        box-shadow: 0 8px 22px rgba(99, 102, 241, 0.15);
-        transform: translateY(-2px);
-    }
-    .kpi-card-questions .kpi-num {
-        color: #0f172a !important;
-        font-weight: 900;
-    }
-    .kpi-card-questions .kpi-label {
-        color: #64748b !important;
-        font-weight: 700;
-        font-size: 0.82rem;
-    }
 
-    /* KPI Cards Dark Mode */
-    [data-bs-theme="dark"] .kpi-card-questions,
-    body.dark-theme .kpi-card-questions {
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(30, 41, 59, 0.85) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-    }
-    [data-bs-theme="dark"] .kpi-card-questions .kpi-num,
-    body.dark-theme .kpi-card-questions .kpi-num {
-        color: #ffffff !important;
-    }
-    [data-bs-theme="dark"] .kpi-card-questions .kpi-label,
-    body.dark-theme .kpi-card-questions .kpi-label {
-        color: #94a3b8 !important;
-    }
-
-    /* Badges High Contrast */
-    .badge-cat-tag {
-        background: rgba(99, 102, 241, 0.12) !important;
-        color: #4338ca !important;
-        border: 1px solid rgba(99, 102, 241, 0.3) !important;
-        font-weight: 800 !important;
-        font-size: 0.78rem !important;
-        padding: 0.35rem 0.65rem !important;
-        border-radius: 6px !important;
-    }
-    .badge-file-pill {
-        font-family: monospace;
-        font-size: 0.75rem !important;
-        padding: 0.3rem 0.6rem !important;
-        border-radius: 6px !important;
-        background: rgba(148, 163, 184, 0.16) !important;
-        color: #334155 !important;
-        border: 1px solid rgba(148, 163, 184, 0.3) !important;
-        font-weight: 700 !important;
-    }
-    .badge-correct-pill {
-        background: rgba(16, 185, 129, 0.15) !important;
-        color: #047857 !important;
-        border: 1px solid rgba(16, 185, 129, 0.35) !important;
-        font-weight: 800 !important;
-        font-size: 0.8rem !important;
-        padding: 0.35rem 0.7rem !important;
-        border-radius: 6px !important;
-    }
-    .badge-img-pill {
-        background: rgba(6, 182, 212, 0.12) !important;
-        color: #0e7490 !important;
-        border: 1px solid rgba(6, 182, 212, 0.3) !important;
-        font-weight: 700 !important;
-        font-size: 0.74rem !important;
-    }
-    .badge-exp-pill {
-        background: rgba(16, 185, 129, 0.12) !important;
-        color: #047857 !important;
-        border: 1px solid rgba(16, 185, 129, 0.3) !important;
-        font-weight: 700 !important;
-        font-size: 0.74rem !important;
-    }
-
-    [data-bs-theme="dark"] .badge-cat-tag, body.dark-theme .badge-cat-tag { color: #a5b4fc !important; }
-    [data-bs-theme="dark"] .badge-file-pill, body.dark-theme .badge-file-pill { color: #cbd5e1 !important; }
-    [data-bs-theme="dark"] .badge-correct-pill, body.dark-theme .badge-correct-pill { color: #34d399 !important; }
-    [data-bs-theme="dark"] .badge-img-pill, body.dark-theme .badge-img-pill { color: #22d3ee !important; }
-    [data-bs-theme="dark"] .badge-exp-pill, body.dark-theme .badge-exp-pill { color: #34d399 !important; }
-
-    .question-text-truncate {
-        max-width: 400px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-weight: 600;
-    }
-
-    .questions-table-actions {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 0.35rem;
-        flex-wrap: nowrap;
-    }
-    .questions-table-actions .btn {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        flex-shrink: 0;
-    }
-
-    .question-editor-modal .modal-content,
-    #previewQuestionModal .modal-content {
-        background: var(--panel-bg, #ffffff);
-        color: var(--text-main, #0f172a);
-        border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
-        border-radius: 20px;
-        box-shadow: 0 25px 60px rgba(0,0,0,0.25);
-    }
-    .question-editor-modal .form-label,
-    #previewQuestionModal h5 {
-        color: var(--text-main, #0f172a);
-        font-weight: 700;
-    }
-    .question-editor-modal .form-control,
-    .question-editor-modal .form-select,
-    .question-editor-modal textarea {
-        background: var(--bg-card, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
-        color: var(--text-main, #0f172a);
-        border-radius: 10px;
-    }
-    .question-editor-modal .form-control:focus,
-    .question-editor-modal .form-select:focus {
-        border-color: #6366f1;
-        box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
-    }
-    [data-bs-theme="dark"] .question-editor-modal .modal-content,
-    body.dark-mode .question-editor-modal .modal-content,
-    [data-bs-theme="dark"] #previewQuestionModal .modal-content,
-    body.dark-mode #previewQuestionModal .modal-content {
-        background: #0f172a;
-        color: #f8fafc;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        box-shadow: 0 25px 60px rgba(0,0,0,0.6);
-    }
-    [data-bs-theme="dark"] .question-editor-modal .form-label,
-    body.dark-mode .question-editor-modal .form-label,
-    [data-bs-theme="dark"] #previewQuestionModal h5,
-    body.dark-mode #previewQuestionModal h5 {
-        color: #ffffff;
-    }
-    [data-bs-theme="dark"] .question-editor-modal .form-control,
-    body.dark-mode .question-editor-modal .form-control,
-    [data-bs-theme="dark"] .question-editor-modal .form-select,
-    body.dark-mode .question-editor-modal .form-select,
-    [data-bs-theme="dark"] .question-editor-modal textarea,
-    body.dark-mode .question-editor-modal textarea {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        color: #ffffff;
-    }
-    [data-bs-theme="dark"] .question-editor-modal option,
-    body.dark-mode .question-editor-modal option {
-        background: #0f172a;
-        color: #ffffff;
-    }
-    [data-bs-theme="dark"] .modal .btn-close,
-    body.dark-mode .modal .btn-close {
-        filter: invert(1) grayscale(100%);
-    }
-    .question-preview-box {
-        background: rgba(99, 102, 241, 0.05);
-        border: 1px solid rgba(99, 102, 241, 0.18);
-        border-radius: 14px;
-        padding: 1.25rem;
-    }
-    [data-bs-theme="dark"] .question-preview-box,
-    body.dark-mode .question-preview-box {
-        background: rgba(15, 23, 42, 0.65);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .option-pill {
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        background: rgba(255, 255, 255, 0.8);
-        border-radius: 10px;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.5rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        color: #1e293b;
-    }
-    [data-bs-theme="dark"] .option-pill,
-    body.dark-mode .option-pill {
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.04);
-        color: #e2e8f0;
-    }
-    .option-pill.is-correct {
-        border-color: rgba(16, 185, 129, 0.5);
-        background: rgba(16, 185, 129, 0.15);
-        color: #34d399;
-        font-weight: 700;
-    }
-    @media (max-width: 767.98px) {
-        .question-text-truncate {
-            max-width: none;
-            white-space: normal;
-            overflow: visible;
-        }
-        .questions-table-actions {
-            justify-content: flex-start;
-        }
-    }
-</style>
 HTML;
+$extraCss[] = 'assets/css/management-layout.css';
 include '../includes/header.php';
 ?>
 
@@ -708,13 +488,13 @@ include '../includes/header.php';
     <div class="main-container">
         <?php include '../includes/topbar.php'; ?>
 
-        <main role="main" class="content-body">
+        <main role="main" class="content-body app-page page-admin page-admin-questions page-editor">
             <div class="container-fluid p-0">
                 
                 <!-- Page Header -->
                 <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
                     <div>
-                        <h2 class="fw-bold mb-1"><i class="bi bi-filetype-json text-primary me-2"></i>Zarządzanie Bazą Pytań JSON</h2>
+                        <h2 class="app-page-title fw-bold mb-1"><i class="bi bi-filetype-json text-primary me-2"></i>Zarządzanie Bazą Pytań JSON</h2>
                         <p class="text-muted mb-0">Zarządzaj pytaniami bezpośrednio w plikach JSON (<code>data_question/*.json</code>) i synchronizuj je z bazą danych.</p>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -958,25 +738,10 @@ include '../includes/header.php';
                 <?php if ($totalPages > 1): ?>
                 <nav class="mt-4">
                     <ul class="pagination justify-content-center">
-                        <?php if ($page > 1): ?>
-                            <li class="page-item">
-                                <a class="page-link" href="?file=<?= urlencode($selectedFile) ?>&q=<?= urlencode($search) ?>&cat=<?= urlencode($catFilter) ?>&has_image=<?= $hasImgFilter ?>&has_explanation=<?= $hasExpFilter ?>&page=<?= $page - 1 ?>">&laquo;</a>
-                            </li>
-                        <?php endif; ?>
-                        <?php 
-                        $startP = max(1, $page - 3);
-                        $endP = min($totalPages, $page + 3);
-                        for ($p = $startP; $p <= $endP; $p++): 
-                        ?>
-                            <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
-                                <a class="page-link" href="?file=<?= urlencode($selectedFile) ?>&q=<?= urlencode($search) ?>&cat=<?= urlencode($catFilter) ?>&has_image=<?= $hasImgFilter ?>&has_explanation=<?= $hasExpFilter ?>&page=<?= $p ?>"><?php echo $p; ?></a>
-                            </li>
-                        <?php endfor; ?>
-                        <?php if ($page < $totalPages): ?>
-                            <li class="page-item">
-                                <a class="page-link" href="?file=<?= urlencode($selectedFile) ?>&q=<?= urlencode($search) ?>&cat=<?= urlencode($catFilter) ?>&has_image=<?= $hasImgFilter ?>&has_explanation=<?= $hasExpFilter ?>&page=<?= $page + 1 ?>">&raquo;</a>
-                            </li>
-                        <?php endif; ?>
+                        <?php renderPaginationItems($page, $totalPages, [
+                            'file' => $selectedFile, 'q' => $search, 'cat' => $catFilter,
+                            'has_image' => $hasImgFilter, 'has_explanation' => $hasExpFilter
+                        ], 3, true); ?>
                     </ul>
                 </nav>
                 <?php endif; ?>

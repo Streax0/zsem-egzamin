@@ -5685,9 +5685,67 @@ function assetUrl(string $path, string $basePrefix = ''): string {
             $engineVer = $engine->getAssetVersion();
         }
     }
-    $version = $engineVer ?: (is_file($absolute) ? (string)filemtime($absolute) : (string)time());
+    static $fileVersions = [];
+    $fileVersion = $fileVersions[$absolute] ??= is_file($absolute) ? (string)filemtime($absolute) : 'missing';
+    $version = $engineVer ? $engineVer . '-' . $fileVersion : $fileVersion;
     $prefix = rtrim($basePrefix, '/');
     return ($prefix !== '' ? $prefix . '/' : '') . $cleanPath . '?v=' . rawurlencode($version);
+}
+
+function renderThemeHandler(string $basePrefix = ''): void {
+    static $rendered = false;
+    if ($rendered) return;
+    $rendered = true;
+    $url = htmlspecialchars(assetUrl('assets/js/theme-handler.js', $basePrefix), ENT_QUOTES, 'UTF-8');
+    echo '<script src="' . $url . '"></script>' . PHP_EOL;
+}
+
+function renderPaginationItems(int $page, int $totalPages, array $query = [], int $radius = 2, bool $arrows = false, bool $summary = false): void {
+    if ($totalPages <= 1) return;
+    $page = max(1, min($page, $totalPages));
+    $link = static function (int $number) use ($query): string {
+        return htmlspecialchars('?' . http_build_query(array_replace($query, ['page' => $number])), ENT_QUOTES, 'UTF-8');
+    };
+    if ($summary) {
+        echo '<li class="page-item' . ($page <= 1 ? ' disabled' : '') . '"><a class="page-link" href="' . $link(max(1, $page - 1)) . '">Poprzednia</a></li>';
+        echo '<li class="page-item disabled"><span class="page-link">Strona ' . $page . ' z ' . $totalPages . '</span></li>';
+        echo '<li class="page-item' . ($page >= $totalPages ? ' disabled' : '') . '"><a class="page-link" href="' . $link(min($totalPages, $page + 1)) . '">Następna</a></li>';
+        return;
+    }
+    $radius = max(0, min(5, $radius));
+    $numbers = array_unique(array_merge([1, $totalPages], range(max(1, $page - $radius), min($totalPages, $page + $radius))));
+    sort($numbers);
+    if ($arrows && $page > 1) {
+        echo '<li class="page-item"><a class="page-link" aria-label="Poprzednia strona" href="' . $link($page - 1) . '">«</a></li>';
+    }
+    $previous = 0;
+    foreach ($numbers as $number) {
+        if ($previous && $number > $previous + 1) {
+            echo '<li class="page-item disabled"><span class="page-link" aria-hidden="true">…</span></li>';
+        }
+        $active = $number === $page;
+        echo '<li class="page-item' . ($active ? ' active' : '') . '"><a class="page-link"'
+            . ($active ? ' aria-current="page"' : '') . ' href="' . $link($number) . '">' . $number . '</a></li>';
+        $previous = $number;
+    }
+    if ($arrows && $page < $totalPages) {
+        echo '<li class="page-item"><a class="page-link" aria-label="Następna strona" href="' . $link($page + 1) . '">»</a></li>';
+    }
+}
+
+function renderStylesheets(array $paths, string $basePrefix = ''): void {
+    static $rendered = [];
+    foreach ($paths as $path) {
+        $key = ltrim(str_replace(chr(92), '/', $path), '/');
+        if (isset($rendered[$key])) continue;
+        $rendered[$key] = true;
+        $url = htmlspecialchars(assetUrl($key, $basePrefix), ENT_QUOTES, 'UTF-8');
+        echo '<link rel="stylesheet" href="' . $url . '">' . PHP_EOL;
+    }
+}
+
+function renderAppThemeStyles(array $pageStyles = [], string $basePrefix = ''): void {
+    renderStylesheets(array_merge(['assets/css/zsem-fonts.css'], $pageStyles, ['assets/css/shared.css']), $basePrefix);
 }
 
 function getPendingDuelChallengeForUser(PDO $pdo, int $userId, int $duelId): ?array {
@@ -5814,16 +5872,16 @@ function renderNotificationsDropdownListHtml(PDO $pdo, int $userId, array $notif
             <?php if ($appStatusPayload): ?>
             <div class="notification-menu-link notification-status-link text-reset">
                 <div class="notification-menu-icon text-<?php echo htmlspecialchars($tone); ?>">
-                    <i class="bi <?php echo htmlspecialchars($icon); ?>"></i>
+                    <i class="bi <?php echo htmlspecialchars($icon); ?>" aria-hidden="true"></i>
                 </div>
                 <div class="notification-menu-body flex-grow-1">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                         <span class="notification-menu-label"><?php echo htmlspecialchars($label); ?></span>
-                        <?php if (!$isRead): ?><span class="notification-menu-dot" aria-label="Nieprzeczytane"></span><?php endif; ?>
+                        <?php if (!$isRead): ?><span class="notification-menu-dot" role="img" aria-label="Nieprzeczytane"></span><?php endif; ?>
                     </div>
                     <div class="notification-menu-message text-wrap"><?php echo htmlspecialchars($notif['message'] ?? ''); ?></div>
                     <div class="notification-menu-time">
-                        <i class="bi bi-clock me-1"></i><?php echo date('d.m, H:i', strtotime($notif['created_at'] ?? 'now')); ?>
+                        <i class="bi bi-clock me-1" aria-hidden="true"></i><?php echo date('d.m, H:i', strtotime($notif['created_at'] ?? 'now')); ?>
                     </div>
                     <button type="button"
                             class="btn btn-sm btn-outline-primary rounded-pill notification-status-more mt-2"
@@ -5840,16 +5898,16 @@ function renderNotificationsDropdownListHtml(PDO $pdo, int $userId, array $notif
             <?php else: ?>
             <a href="<?php echo htmlspecialchars($notifHref); ?>" class="notification-menu-link text-decoration-none text-reset">
                 <div class="notification-menu-icon text-<?php echo htmlspecialchars($tone); ?>">
-                    <i class="bi <?php echo htmlspecialchars($icon); ?>"></i>
+                    <i class="bi <?php echo htmlspecialchars($icon); ?>" aria-hidden="true"></i>
                 </div>
                 <div class="notification-menu-body flex-grow-1">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                         <span class="notification-menu-label"><?php echo htmlspecialchars($label); ?></span>
-                        <?php if (!$isRead): ?><span class="notification-menu-dot" aria-label="Nieprzeczytane"></span><?php endif; ?>
+                        <?php if (!$isRead): ?><span class="notification-menu-dot" role="img" aria-label="Nieprzeczytane"></span><?php endif; ?>
                     </div>
                     <div class="notification-menu-message text-wrap"><?php echo htmlspecialchars($notif['message'] ?? ''); ?></div>
                     <div class="notification-menu-time">
-                        <i class="bi bi-clock me-1"></i><?php echo date('d.m, H:i', strtotime($notif['created_at'] ?? 'now')); ?>
+                        <i class="bi bi-clock me-1" aria-hidden="true"></i><?php echo date('d.m, H:i', strtotime($notif['created_at'] ?? 'now')); ?>
                     </div>
                 </div>
             </a>

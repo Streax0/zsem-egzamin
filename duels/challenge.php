@@ -142,20 +142,21 @@ $flashMsg = getSessionMessage();
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="../assets/js/devtools-guard.js"></script>
-    <script src="../assets/js/theme-handler.js"></script>
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
+    <?php renderAppThemeStyles([], '..'); ?>
 </head>
 <body>
     <div class="dashboard-layout">
         <?php include '../includes/sidebar.php'; ?>
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-join">
                 <div class="container-fluid py-4">
                     <div class="row justify-content-center">
                         <div class="col-lg-8 col-xl-7">
                             <div class="duel-page-hero text-center mb-4 animate-in">
                                 <div class="duel-vs-badge mx-auto mb-3">VS</div>
-                                <h2 class="fw-bold mb-1">Pojedynek z <?= htmlspecialchars($opponent['username']) ?></h2>
+                                <h2 class="app-page-title fw-bold mb-1">Pojedynek z <?= htmlspecialchars($opponent['username']) ?></h2>
                                 <p class="mb-0 opacity-75">Skonfiguruj parametry starcia</p>
                             </div>
                             <div class="duel-setup-panel dashboard-panel animate-in p-4 p-md-5">

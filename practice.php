@@ -79,24 +79,24 @@ $qualifications = [
 function parseExamFile($filename) {
     $normalized = str_replace(['–', '—', '_'], '-', $filename);
     $normalized = mb_strtolower($normalized, 'UTF-8');
-    
+
     $year = null;
     if (preg_match('/(20\d{2})/', $normalized, $matches)) {
         $year = (int)$matches[1];
     }
-    
+
     $session = 'Inna';
     if (mb_strpos($normalized, 'czerw') !== false) {
         $session = 'Czerwiec';
     } elseif (mb_strpos($normalized, 'stycz') !== false || mb_strpos($normalized, 'styczen') !== false) {
         $session = 'Styczeń';
     }
-    
+
     $isGrading = false;
     if (mb_strpos($normalized, 'zasad') !== false || mb_strpos($normalized, 'ocen') !== false) {
         $isGrading = true;
     }
-    
+
     return [
         'year' => $year,
         'session' => $session,
@@ -184,12 +184,12 @@ function getExamExplanation($qual, $year, $session) {
             ]
         ]
     ];
-    
+
     $key = $qual . '-' . $year . '-' . $session;
     if (isset($customGuides[$key])) {
         return $customGuides[$key];
     }
-    
+
     // Fallback guides tailored for each qualification
     $fallbackGuides = [
         'INF.02' => [
@@ -229,7 +229,7 @@ function getExamExplanation($qual, $year, $session) {
             ]
         ]
     ];
-    
+
     return $fallbackGuides[$qual] ?? [
         'overview' => "Wskazówki do rozwiązania zadania egzaminacyjnego dla kwalifikacji $qual z roku $year ($session).",
         'steps' => [
@@ -324,16 +324,16 @@ if (!is_array($exams)) {
                 } else {
                     $qualCode = $folder;
                 }
-                
+
                 $files = scandir($folderPath);
                 foreach ($files as $file) {
                     if (pathinfo($file, PATHINFO_EXTENSION) !== 'pdf') continue;
-                    
+
                     $parsed = parseExamFile($file);
                     $year = $parsed['year'] ?? 2020;
                     $session = $parsed['session'];
                     $key = $year . '-' . $session;
-                    
+
                     if (!isset($exams[$qualCode])) {
                         $exams[$qualCode] = [];
                     }
@@ -347,7 +347,7 @@ if (!is_array($exams)) {
                             'file_name_raw' => $file
                         ];
                     }
-                    
+
                     $filePathRel = 'sheets/' . $folder . '/' . $file;
                     if ($parsed['is_grading']) {
                         $exams[$qualCode][$key]['grading_file'] = $filePathRel;
@@ -399,105 +399,31 @@ unset($qualExams);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="assets/css/fonts.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/dashboard-new.css">
+    <?php renderStylesheets(['assets/css/style.css', 'assets/css/dashboard-new.css']); ?>
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="assets/js/devtools-guard.js"></script>
-    <script src="assets/js/theme-handler.js"></script>
+<?php renderThemeHandler(); ?>
     <script src="assets/js/utils.js"></script>
-    <style>
-        .practice-hero { border-radius: 30px; padding: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(135deg,#0f172a,var(--primary-color-dark)); color:#fff; overflow:hidden; position:relative; }
-        .practice-hero::after { content:""; position:absolute; right:-80px; top:-80px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.12); }
-        .practice-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:1rem; }
-        .practice-card { border-radius:22px; border:1px solid rgba(148,163,184,.22); background:#fff; box-shadow:0 14px 36px rgba(15,23,42,.07); }
-        .practice-step { display:flex; gap:.9rem; padding:1rem 0; border-bottom:1px solid rgba(148,163,184,.18); }
-        .practice-step:last-child { border-bottom:0; }
-        .step-dot { width:38px; height:38px; border-radius:14px; display:grid; place-items:center; color:var(--primary-color-dark); background:rgba(37,99,235,.1); flex:0 0 auto; font-weight:800; }
-        .qual-pill { display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .7rem; border-radius:999px; background:#f8fafc; border:1px solid rgba(148,163,184,.22); font-weight:700; font-size:.85rem; }
-        .practice-detail { border-radius:18px; border:1px solid rgba(148,163,184,.18); overflow:hidden; transition: box-shadow 0.2s ease; }
-        .practice-detail:hover { box-shadow: 0 18px 45px rgba(15,23,42,.08); }
-        .practice-detail summary { cursor:pointer; padding:1rem; font-weight:800; list-style:none; display:flex; justify-content:space-between; gap:1rem; transition: color 0.2s ease; }
-        .practice-detail summary i { transition: transform 0.25s ease; }
-        .practice-detail summary::-webkit-details-marker { display:none; }
-        .practice-detail[open] summary { border-bottom:1px solid rgba(148,163,184,.18); }
-        .practice-detail[open] summary i { transform: rotate(180deg); }
-        .practice-link-list a { text-decoration:none; }
-        
-        /* CKE Sheets styles */
-        .sheets-tab-container { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1.5rem; scrollbar-width: none; }
-        .sheets-tab-container::-webkit-scrollbar { display: none; }
-        .sheets-tab-btn { padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; border: 1px solid rgba(148,163,184,.22); background: var(--panel-bg); color: var(--text-muted); cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
-        .sheets-tab-btn.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); box-shadow: 0 4px 12px rgba(37,99,235,.25); }
-        .sheet-exam-card { border: 1px solid var(--border-color); border-radius: 18px; padding: 1.25rem; margin-bottom: 1rem; background: var(--panel-bg); transition: all 0.2s ease; }
-        .sheet-exam-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,23,42,.06); border-color: rgba(148,163,184,.4); }
-        .sheet-btn { font-size: 0.85rem; font-weight: 700; padding: 0.45rem 0.9rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; transition: all 0.2s ease; }
-        .sheet-btn-primary { background: rgba(37,99,235,.1); color: var(--primary-color-dark); border: 1px solid rgba(37,99,235,.2); }
-        .sheet-btn-primary:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-        .sheet-btn-success { background: rgba(16,185,129,.1); color: #059669; border: 1px solid rgba(16,185,129,.2); }
-        .sheet-btn-success:hover { background: #10b981; color: #fff; border-color: #10b981; }
-        .sheet-btn:disabled { opacity: 1; background: #e2e8f0; color: #475569; border-color: #cbd5e1; cursor: not-allowed; }
-        .sheet-details-content { padding: 1rem; border-top: 1px solid var(--border-color); background: rgba(148,163,184,.05); font-size: 0.85rem; }
-        .guide-filter-bar { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
-        .guide-tag-btn { border:1px solid var(--border-color); background:var(--panel-bg); color:var(--text-main); border-radius:999px; padding:.4rem .75rem; font-weight:800; font-size:.82rem; }
-        .guide-tag-btn.active { background:var(--primary-color); color:#fff; border-color:var(--primary-color); }
-        .guide-card-tags { display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:1rem; }
-        .guide-card-tags span { border-radius:999px; background:rgba(37,99,235,.08); color:var(--primary-color-dark); padding:.25rem .5rem; font-size:.72rem; font-weight:800; }
-        .sheet-step-item { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
-        .sheet-step-item:last-child { margin-bottom: 0; }
-        .sheet-step-num { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 6px; background: rgba(37,99,235,.15); color: var(--primary-color-dark); display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; }
-        .cke-badge { font-size: 0.75rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 999px; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 0.25rem; }
-        
-        body.dark-mode .practice-card { background:#1e293b; color:#e5e7eb; border-color:rgba(148,163,184,.24); }
-        body.dark-mode .qual-pill { background:#0f172a; border-color:rgba(148,163,184,.28); }
-        body.dark-mode .practice-detail { border-color:rgba(148,163,184,.24); }
-        body.dark-mode .cke-badge { background: rgba(220,38,38,.2); color: #fca5a5; border-color: rgba(220,38,38,.3); }
-        body.dark-mode .sheet-btn-primary { background: rgba(96,165,250,.15); color: #93c5fd; border-color: rgba(96,165,250,.25); }
-        body.dark-mode .sheet-btn-primary:hover { background: #3b82f6; color: #fff; }
-        body.dark-mode .sheet-btn-success { background: rgba(52,211,153,.15); color: #a7f3d0; border-color: rgba(52,211,153,.25); }
-        body.dark-mode .sheet-btn-success:hover { background: #10b981; color: #fff; }
-        body.dark-mode .sheet-btn:disabled { background: #334155; color: #f1f5f9; border-color: #64748b; }
-        
-        @media (max-width: 991.98px) { .practice-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-        @media (max-width: 575.98px) { .practice-grid { grid-template-columns:1fr; } }
-    
-        .sheet-step-item code {
-            background: #0f172a;
-            color: #38bdf8;
-            padding: 0.15rem 0.45rem;
-            border-radius: 6px;
-            font-size: 0.85em;
-            font-family: var(--czcionka-mono, monospace);
-        }
-        body.dark-mode .sheet-step-item code {
-            background: #090d16;
-            color: #67e8f9;
-        }
-        .sheet-step-item code.d-block {
-            white-space: pre-wrap;
-            word-break: break-all;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        body.dark-mode #modal-overview-container {
-            background: rgba(15, 23, 42, 0.6) !important;
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
 
-    </style>
+    <?php renderAppThemeStyles(['assets/css/learning-layout.css']); ?>
 </head>
 <body>
 <div class="dashboard-layout">
     <?php include 'includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include 'includes/topbar.php'; ?>
-        <main class="content-body">
+        <main class="content-body app-page page-practice">
             <div class="container-fluid p-0">
-                <section class="practice-hero mb-4">
-                    <span class="badge bg-white bg-opacity-25 rounded-pill mb-3">Egzamin praktyczny</span>
-                    <h1 class="fw-900 mb-3" style="color: #fff;">Jak wygląda praktyka zawodowa?</h1>
-                    <p class="lead mb-0" style="max-width:820px; color: rgba(255,255,255,0.92);">Praktyka to zadanie przy stanowisku: konfigurujesz, tworzysz, testujesz i dokumentujesz. Liczy się działający efekt, zgodność z poleceniem, porządek pracy i dowody wykonania.</p>
+                <section class="practice-hero practice-intro mb-4" aria-labelledby="practiceTitle">
+                    <div class="practice-intro-copy">
+                        <span class="section-kicker"><i class="bi bi-tools" aria-hidden="true"></i> Egzamin praktyczny</span>
+                        <h1 class="app-page-title mb-3" id="practiceTitle">Jak wygląda praktyka zawodowa?</h1>
+                        <p class="mb-0">Praktyka to zadanie przy stanowisku: konfigurujesz, tworzysz, testujesz i dokumentujesz. Liczy się działający efekt, zgodność z poleceniem, porządek pracy i dowody wykonania.</p>
+                    </div>
+                    <div class="practice-cover" aria-hidden="true"></div>
                 </section>
 
                 <div class="practice-grid mb-4">
@@ -725,7 +651,7 @@ unset($qualExams);
                         </div>
                     </div>
                 </div>
-                
+
                 <h5 class="fw-bold mb-3"><i class="bi bi-list-task text-primary me-2"></i>Kroki do wykonania</h5>
                 <div id="modal-steps-container" class="vstack gap-3">
                     <!-- Steps will be injected here by JS -->
@@ -783,7 +709,7 @@ function renderSafeGuideHtml(htmlString) {
     const template = document.createElement('template');
     template.innerHTML = String(htmlString);
     const allowedTags = new Set(['BR', 'CODE', 'STRONG', 'B', 'I', 'EM', 'SPAN', 'U', 'PRE', 'P', 'DIV', 'UL', 'OL', 'LI', 'A']);
-    
+
     function sanitize(node) {
         const children = Array.from(node.childNodes);
         for (const child of children) {
@@ -829,16 +755,16 @@ function showExamGuide(btn) {
     const steps = JSON.parse(btn.getAttribute('data-steps'));
     const areas = JSON.parse(btn.getAttribute('data-areas') || '[]');
     const concepts = JSON.parse(btn.getAttribute('data-concepts') || '[]');
-    
+
     document.getElementById('modal-qual-badge').innerText = qual;
     document.getElementById('examGuideModalLabel').innerText = session + ' ' + year + ' - Poradnik';
     document.getElementById('modal-overview-text').innerHTML = renderSafeGuideHtml(overview || '');
     renderBadgeList(document.getElementById('modal-areas-container'), areas, 'text-success');
     renderBadgeList(document.getElementById('modal-concepts-container'), concepts, 'text-primary');
-    
+
     const container = document.getElementById('modal-steps-container');
     container.innerHTML = '';
-    
+
     let stepNum = 1;
     for (const [title, text] of Object.entries(steps)) {
         const item = document.createElement('div');
@@ -854,7 +780,7 @@ function showExamGuide(btn) {
         `;
         container.appendChild(item);
     }
-    
+
     const modal = new bootstrap.Modal(document.getElementById('examGuideModal'));
     modal.show();
 }

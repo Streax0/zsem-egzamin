@@ -151,18 +151,9 @@ $flashMsg = getSessionMessage();
 $pageTitle = 'Edytuj sprawdzian – ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-        .config-section { border-left: 3px solid var(--bs-primary); padding-left: 1rem; margin-bottom: 2rem; }
-        .config-section h5 { color: var(--bs-primary); }
-        .question-selector { max-height: 400px; overflow-y: auto; }
-        .question-item { transition: all 0.2s; }
-        .question-item:hover { background-color: rgba(59,130,246,0.05); }
-        .transition-all { transition: all 0.2s ease-in-out; }
-        body.dark-mode .question-selector, [data-bs-theme="dark"] .question-selector { background-color: #111827; border-color: rgba(148, 163, 184, 0.2) !important; }
-        body.dark-mode .question-item, [data-bs-theme="dark"] .question-item { border-color: rgba(148, 163, 184, 0.15) !important; color: #e2e8f0; }
-        body.dark-mode .question-item:hover, [data-bs-theme="dark"] .question-item:hover { background-color: rgba(99, 102, 241, 0.08); }
-    </style>
+
 HTML;
+$extraCss[] = 'assets/css/management-layout.css';
 include '../includes/header.php';
 ?>
 
@@ -172,12 +163,12 @@ include '../includes/header.php';
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-teacher-edit page-editor">
                 <div class="container-fluid p-0">
 
                     <div class="d-flex justify-content-between align-items-center mb-4 animate-in">
                         <div>
-                            <h2 class="fw-bold mb-1"><i class="bi bi-pencil-square me-2 text-primary"></i>Edytuj sprawdzian</h2>
+                            <h2 class="app-page-title fw-bold mb-1"><i class="bi bi-pencil-square me-2 text-primary"></i>Edytuj sprawdzian</h2>
                             <p class="text-muted">Aktualizujesz: <?= htmlspecialchars($exam['title']) ?></p>
                         </div>
                         <a href="index.php" class="btn btn-outline-secondary rounded-pill px-3">

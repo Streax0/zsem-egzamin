@@ -32,35 +32,9 @@ $modeBadgeMap = [
 $pageTitle = 'Historia Testów - System Testów';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-        .history-summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.25rem;
-        }
-        .history-summary-card {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 1rem;
-        }
-        .history-mode-badge {
-            border: 0;
-            border-radius: 999px;
-            padding: .45rem .7rem;
-            font-weight: 800;
-        }
-        .history-badge-exam { background: rgba(239,68,68,.12); color: #b91c1c; }
-        .history-badge-practice { background: rgba(16,185,129,.12); color: #047857; }
-        .history-badge-single { background: rgba(14,165,233,.14); color: #0369a1; }
-        .history-badge-exam-simulator { background: rgba(99,102,241,.14); color: #4338ca; }
-        .history-badge-duel { background: rgba(124,58,237,.13); color: #6d28d9; }
-        .history-badge-exam-session { background: rgba(245,158,11,.16); color: #b45309; }
-        .history-badge-default { background: rgba(100,116,139,.14); color: #475569; }
-        body.dark-mode .history-summary-card { background: #1e293b; border-color: #334155; }
-    </style>
+
 HTML;
+$extraCss[] = 'assets/css/account-layout.css';
 include '../includes/header.php';
 ?>
 
@@ -70,9 +44,9 @@ include '../includes/header.php';
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2 class="fw-bold">Historia Twoich testów</h2>
+            <main role="main" class="content-body app-page page-history">
+                <div class="d-flex justify-content-between align-items-center mb-4 workspace-intro">
+                    <div><span class="section-kicker"><i class="bi bi-clock-history" aria-hidden="true"></i> Aktywność</span><h1 class="app-page-title mb-0">Historia Twoich testów</h1></div>
                     <a href="../test.php?mode=exam&setup=1" class="btn btn-primary">
                         <i class="bi bi-plus-lg me-2"></i>Nowy test
                     </a>
@@ -120,7 +94,7 @@ include '../includes/header.php';
                             </button>
                         </div>
                     </div>
-                    
+
                     <?php if (empty($results)): ?>
                         <div class="empty-state">
                             <i class="bi bi-journal-x"></i>
@@ -222,7 +196,7 @@ include '../includes/header.php';
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js')); ?>"></script>
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         const rows = Array.from(document.querySelectorAll('.history-row'));

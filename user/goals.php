@@ -42,13 +42,14 @@ include '../includes/header.php';
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-goals">
                 <div class="container-fluid p-0">
                     
-                    <div class="mb-4 animate-in">
+                    <div class="mb-4 animate-in workspace-intro">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <h2 class="fw-bold mb-1">Misje i Cele</h2>
+                                <span class="section-kicker"><i class="bi bi-bullseye" aria-hidden="true"></i> Rozwój</span>
+                                <h1 class="app-page-title mb-2">Misje i Cele</h1>
                                 <p class="text-muted">Realizuj wyzwania dzienne, tygodniowe i miesięczne, aby awansować w rankingu.</p>
                             </div>
                             <div class="text-end">

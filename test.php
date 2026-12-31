@@ -555,7 +555,7 @@ include 'includes/header.php';
         <div class="main-container">
             <?php include 'includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-session">
                 <div class="container-fluid quiz-container p-0">
                     <div id="offlineNotice" class="alert alert-danger border-0 shadow-sm mb-4 d-none" role="alert">
                         <i class="bi bi-wifi-off me-2"></i><strong>Brak połączenia sieciowego.</strong> Zapisywanie odpowiedzi zostało zablokowane. Połączenie zostanie automatycznie wznowione, gdy sieć będzie dostępna.
@@ -758,13 +758,6 @@ include 'includes/header.php';
         </div>
         <div class="card-body p-0">
             <form method="GET" class="row g-4 exam-setup-compact" id="premiumSetupForm">
-                <!-- Start Button on Top -->
-                <div class="col-12 mb-2 d-flex flex-column gap-1 text-center">
-                    <button type="submit" class="btn btn-primary btn-sm fw-bold py-2 px-3 rounded-pill shadow-sm w-100 exam-setup-compact-btn">
-                        <i class="bi bi-play-fill me-1"></i>
-                        <?= ($mode === 'single') ? 'Wyświetl Pytanie' : 'Rozpocznij test' ?>
-                    </button>
-                </div>
                 <input type="hidden" name="mode" value="<?= htmlspecialchars($mode) ?>">
                 <input type="hidden" name="start" value="1">
                 <input type="hidden" name="category" id="categoryInput" value="<?= htmlspecialchars($category) ?>">
@@ -1052,9 +1045,11 @@ include 'includes/header.php';
                     </div>
                 </div>
 
-                <!-- Link powrotu na dół -->
-                <div class="col-12 mt-3 d-flex flex-column gap-2 text-center">
-                    <a href="index.php" class="btn btn-link text-muted mt-2 text-decoration-none"><i class="bi bi-arrow-left-short me-1"></i>Wróć do panelu głównego</a>
+                <div class="col-12 mt-3 test-setup-actions">
+                    <a href="index.php" class="btn btn-outline-secondary rounded-pill"><i class="bi bi-arrow-left-short me-1"></i>Wróć do panelu</a>
+                    <button type="submit" class="btn btn-primary rounded-pill exam-setup-compact-btn">
+                        <i class="bi bi-play-fill me-1"></i><?= ($mode === 'single') ? 'Wyświetl Pytanie' : 'Rozpocznij test' ?>
+                    </button>
                 </div>
                 </div> <!-- /collapse/row -->
             </div> <!-- /accordion -->

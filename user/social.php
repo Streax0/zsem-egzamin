@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt = $pdo->prepare("SELECT role, allow_friend_requests FROM users WHERE id = ?");
                     $stmt->execute([$friendId]);
                     $target = $stmt->fetch();
-                    
+
                     if ($target) {
                         $myRole = $_SESSION['role'] ?? 'user';
                         if (!canSendMoreFriendRequests($pdo, (int)$myId)) {
@@ -140,308 +140,9 @@ $recentFriendActivity = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $pageTitle = 'Społeczność – ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-    :root {
-        --card-radius: 1.25rem;
-        --avatar-radius: 1rem;
-    }
 
-    .social-hero {
-        border-radius: 28px;
-        padding: clamp(1.25rem, 3vw, 2.4rem);
-        background: radial-gradient(circle at 88% 14%, rgba(255,255,255,.24), transparent 28%),
-                    linear-gradient(135deg, var(--primary-color-dark, #1e40af), #0f172a);
-        color: #fff;
-        box-shadow: 0 18px 44px rgba(37, 99, 235, .18);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    body.dark-mode .social-hero {
-        background: radial-gradient(circle at 12% 20%, rgba(96, 165, 250, .18), transparent 30%),
-                    linear-gradient(135deg, #1e293b, #0f172a) !important;
-        border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    .social-stat-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0,1fr));
-        gap: .75rem;
-    }
-    .social-stat {
-        border-radius: 18px;
-        padding: 1rem;
-        background: rgba(255,255,255,.14);
-        border: 1px solid rgba(255,255,255,.18);
-        text-align: center;
-        backdrop-filter: blur(8px);
-    }
-
-    .search-bar-container {
-        position: relative;
-        max-width: 520px;
-        display: flex;
-        gap: .6rem;
-    }
-    .search-bar-container .search-leading-icon {
-        position: absolute;
-        left: 1.25rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-muted, #94a3b8);
-        pointer-events: none;
-    }
-    .search-input-modern {
-        padding-left: 3rem !important;
-        padding-right: 1.25rem !important;
-        height: 50px;
-        border-radius: 1rem !important;
-        border: 1px solid var(--border-color, #e2e8f0);
-        background: #ffffff;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        transition: all 0.2s;
-    }
-    body.dark-mode .search-input-modern {
-        background: #1e293b;
-        color: #f8fafc;
-        border-color: rgba(255, 255, 255, 0.12);
-    }
-    .search-input-modern:focus {
-        border-color: var(--primary-color, #3b82f6);
-        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
-    }
-    .search-submit-btn {
-        width: 50px;
-        height: 50px;
-        border-radius: 1rem;
-        display: inline-grid;
-        place-items: center;
-        flex: 0 0 auto;
-    }
-    body.dark-mode .search-submit-btn {
-        background: #1e293b !important;
-        color: #e5e7eb !important;
-        border-color: rgba(148, 163, 184, .35) !important;
-    }
-
-    .social-card {
-        border: 1px solid var(--border-color, #e2e8f0);
-        background: var(--panel-bg, #ffffff);
-        border-radius: var(--card-radius);
-        overflow: hidden;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-    }
-    .social-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-        border-color: rgba(59, 130, 246, 0.35);
-    }
-    body.dark-mode .social-card,
-    body.dark-mode .dashboard-panel {
-        background: #1e293b;
-        border-color: rgba(255, 255, 255, 0.08);
-        color: #f8fafc;
-    }
-
-    .user-avatar-social {
-        width: 50px;
-        height: 50px;
-        border-radius: var(--avatar-radius);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 1.2rem;
-        color: white;
-        flex-shrink: 0;
-        background: linear-gradient(135deg, var(--primary-color, #3b82f6) 0%, var(--primary-color-dark, #1d4ed8) 100%);
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-    }
-    .user-avatar-social.is-image {
-        aspect-ratio: 1 / 1;
-        object-fit: cover;
-        padding: 0;
-        background: #e5e7eb;
-    }
-
-    .avatar-a { background: linear-gradient(135deg, #f87171, #dc2626); }
-    .avatar-b { background: linear-gradient(135deg, #fb923c, #ea580c); }
-    .avatar-c { background: linear-gradient(135deg, #fbbf24, #d97706); }
-    .avatar-d { background: linear-gradient(135deg, #a3e635, #65a30d); }
-    .avatar-e { background: linear-gradient(135deg, #4ade80, #16a34a); }
-    .avatar-f { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
-    .avatar-g { background: linear-gradient(135deg, #38bdf8, #0284c7); }
-    .avatar-h { background: linear-gradient(135deg, #60a5fa, #2563eb); }
-    .avatar-i { background: linear-gradient(135deg, #818cf8, #4f46e5); }
-    .avatar-j { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
-    .avatar-k { background: linear-gradient(135deg, #c084fc, #9333ea); }
-    .avatar-l { background: linear-gradient(135deg, #e879f9, #c026d3); }
-    .avatar-m { background: linear-gradient(135deg, #f472b6, #db2777); }
-    .avatar-n { background: linear-gradient(135deg, #fb7185, #e11d48); }
-
-    .status-badge {
-        font-size: 0.68rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 0.25rem 0.6rem;
-        border-radius: 2rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-    }
-    .status-online { background: #dcfce7; color: #166534; }
-    .status-offline { background: #f1f5f9; color: #475569; }
-    body.dark-mode .status-online { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    body.dark-mode .status-offline { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
-
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-    .dot-online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .dot-offline { background: #94a3b8; }
-
-    .xp-pill {
-        background: rgba(59, 130, 246, 0.1);
-        color: var(--primary-color, #2563eb);
-        padding: 0.25rem 0.65rem;
-        border-radius: 0.75rem;
-        font-weight: 800;
-        font-size: 0.76rem;
-    }
-    body.dark-mode .xp-pill {
-        background: rgba(59, 130, 246, 0.2);
-        color: #93c5fd;
-    }
-
-    .btn-duel-modern {
-        background: linear-gradient(135deg, var(--primary-color, #3b82f6) 0%, var(--primary-color-dark, #1d4ed8) 100%);
-        color: white;
-        border: none;
-        font-weight: 700;
-        padding: 0.45rem 1.15rem;
-        border-radius: 0.75rem;
-        font-size: 0.82rem;
-        transition: all 0.2s ease;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-    }
-    .btn-duel-modern:hover {
-        transform: translateY(-2px) scale(1.03);
-        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
-        color: white;
-    }
-
-    .action-btn {
-        width: 38px;
-        height: 38px;
-        border-radius: 0.85rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
-        border: none;
-        background: linear-gradient(135deg, var(--primary-color, #3b82f6), var(--primary-color-dark, #1d4ed8));
-        color: white;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
-    }
-    .action-btn:hover {
-        transform: scale(1.08);
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
-    }
-    .action-btn.btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); }
-    .action-btn.btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
-
-    .request-badge {
-        width: 24px;
-        height: 24px;
-        background: #ef4444;
-        color: white;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.72rem;
-        font-weight: 800;
-    }
-
-    .pending-request-row {
-        position: relative;
-        background: #ffffff;
-        border: 1px solid rgba(59, 130, 246, 0.18);
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-        border-radius: 1rem;
-        transition: transform 0.2s ease;
-    }
-    body.dark-mode .pending-request-row {
-        background: #1e293b;
-        border-color: rgba(59, 130, 246, 0.3);
-    }
-    .pending-request-row:hover {
-        transform: translateY(-2px);
-    }
-
-    .sent-request-row {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 1rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
-    body.dark-mode .sent-request-row {
-        background: #1e293b;
-        border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    .social-request-limit {
-        border: 1px solid rgba(59, 130, 246, .16);
-        border-radius: .9rem;
-        background: rgba(59, 130, 246, .07);
-        color: #1e40af;
-        padding: .65rem .85rem;
-        font-size: .8rem;
-        font-weight: 700;
-    }
-    body.dark-mode .social-request-limit {
-        background: rgba(96, 165, 250, .12);
-        border-color: rgba(96, 165, 250, .22);
-        color: #bfdbfe;
-    }
-
-    .empty-state {
-        padding: 2.5rem 1.5rem;
-        text-align: center;
-        background: rgba(148, 163, 184, 0.04);
-        border-radius: 1.5rem;
-        border: 2px dashed rgba(148, 163, 184, 0.2);
-    }
-
-    /* Insights and Suggestions Grid */
-    .social-insights-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 1.25rem;
-    }
-    .suggested-user-row {
-        padding: .85rem;
-        border-radius: 16px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        transition: transform 0.18s ease;
-    }
-    body.dark-mode .suggested-user-row {
-        background: #1e293b;
-        border-color: rgba(255, 255, 255, 0.08);
-    }
-    .suggested-user-row:hover {
-        transform: translateY(-2px);
-    }
-
-    .social-more-btn {
-        border-radius: 999px;
-        padding: .7rem 1.5rem;
-        font-weight: 800;
-    }
-</style>
 HTML;
+$extraCss[] = 'assets/css/account-layout.css';
 include '../includes/header.php';
 ?>
     <div class="dashboard-layout">
@@ -450,18 +151,16 @@ include '../includes/header.php';
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-social">
                 <div class="container-fluid">
-                    
+
                     <!-- Hero Banner -->
-                    <section class="social-hero mb-4">
+                    <section class="social-hero social-intro mb-4">
                         <div class="row align-items-center g-4">
                             <div class="col-lg-7">
-                                <span class="badge bg-white bg-opacity-25 rounded-pill mb-3 px-3 py-2 fw-bold">
-                                    <i class="bi bi-people-fill me-1"></i>Społeczność ZSEM Tech
-                                </span>
-                                <h2 class="fw-900 mb-2 text-white">Znajomi, wyzwania i wspólna nauka</h2>
-                                <p class="mb-0 text-white-50">Szukaj osób z technikum, zapraszaj znajomych, tocz pojedynki 1v1 i śledź postępy edukacyjne.</p>
+                                <span class="section-kicker"><i class="bi bi-people" aria-hidden="true"></i> Społeczność ZSEM Tech</span>
+                                <h1 class="app-page-title mb-2">Znajomi, wyzwania i wspólna nauka</h1>
+                                <p class="mb-0 text-muted">Szukaj osób z technikum, zapraszaj znajomych, tocz pojedynki 1v1 i śledź postępy edukacyjne.</p>
                             </div>
                             <div class="col-lg-5">
                                 <div class="social-stat-grid mb-3">
@@ -515,10 +214,10 @@ include '../includes/header.php';
 
                     <!-- Master Two-Column Grid -->
                     <div class="row g-4">
-                        
+
                         <!-- Left Main Column (Search Results, Friends Grid, Insights) -->
                         <div class="col-xl-8 col-lg-7">
-                            
+
                             <?php if ($showUserDirectory): ?>
                                 <!-- Search Results Section -->
                                 <div class="mb-4">
@@ -526,7 +225,7 @@ include '../includes/header.php';
                                         <h4 class="fw-800 mb-0"><?php echo $searchQuery !== '' ? 'Wyniki dla "' . htmlspecialchars($searchQuery) . '"' : 'Katalog użytkowników'; ?></h4>
                                         <span class="badge bg-primary rounded-pill"><?php echo count($searchResults); ?> osób</span>
                                     </div>
-                                    
+
                                     <div class="row g-3">
                                         <?php if (empty($searchResults)): ?>
                                             <div class="col-12">
@@ -697,7 +396,7 @@ include '../includes/header.php';
                             <!-- Social Insights Grid (Activity + Suggestions) -->
                             <div class="social-insights-main mb-4">
                                 <div class="social-insights-grid">
-                                    
+
                                     <!-- Recent Friend Activity -->
                                     <div class="dashboard-panel social-activity-card">
                                         <div class="d-flex align-items-center justify-content-between mb-3">
@@ -805,7 +504,7 @@ include '../includes/header.php';
                         <!-- Right Column: Invites & Requests Sidebar -->
                         <!-- Right: Invites -->
                         <div class="col-xl-4 col-lg-5 social-sidebar">
-                            
+
                             <!-- Received Invitations -->
                             <div class="dashboard-panel mb-4">
                                 <div class="d-flex align-items-center justify-content-between mb-3">

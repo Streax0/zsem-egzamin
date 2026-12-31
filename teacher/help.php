@@ -72,39 +72,22 @@ $sections = [
 $pageTitle = 'Pomoc nauczyciela - ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-    <style>
-        .teacher-help-shell { max-width: 1180px; margin: 0 auto; }
-        .teacher-help-hero {
-            border-radius: 8px;
-            padding: clamp(1.25rem, 3vw, 2.25rem);
-            color: #fff;
-            background: linear-gradient(135deg, #1d4ed8, #0f172a);
-            box-shadow: 0 20px 48px rgba(37, 99, 235, .16);
-        }
-        .help-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-        .teacher-help-card { border-radius: 8px; border: 1px solid rgba(148,163,184,.22); background: var(--panel-bg); padding: 1.1rem; }
-        .teacher-help-card i { font-size: 1.45rem; color: var(--primary-color); }
-        .teacher-help-card li { margin-bottom: .45rem; }
-        body.dark-mode .teacher-help-card, [data-bs-theme="dark"] .teacher-help-card { background: var(--panel-bg, #1e293b); color: #f1f5f9; border-color: rgba(148,163,184,.22); }
-    </style>
+
 HTML;
+$extraCss[] = 'assets/css/management-layout.css';
 include '../includes/header.php';
 ?>
 <div class="dashboard-layout">
     <?php include '../includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include '../includes/topbar.php'; ?>
-        <main class="content-body">
+        <main class="content-body app-page page-teacher-help page-article">
             <div class="teacher-help-shell">
                 <section class="teacher-help-hero mb-4">
                     <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
                         <div>
                             <span class="badge bg-white bg-opacity-25 rounded-pill mb-3">Tylko dla nauczycieli</span>
-                            <h1 class="fw-900 mb-2">Pomoc panelu nauczyciela</h1>
+                            <h1 class="app-page-title fw-900 mb-2">Pomoc panelu nauczyciela</h1>
                             <p class="mb-0">Szybka dokumentacja funkcji, które służą do tworzenia, prowadzenia i sprawdzania testów.</p>
                         </div>
                         <a href="index.php" class="btn btn-light rounded-pill px-4"><i class="bi bi-arrow-left me-1"></i>Panel</a>

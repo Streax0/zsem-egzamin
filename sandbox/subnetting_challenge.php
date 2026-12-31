@@ -248,6 +248,8 @@ try {
         .lb-row:nth-child(odd) { background: rgba(0,0,0,.025); }
         .lb-rank { font-weight: 800; font-size: .9rem; min-width: 28px; text-align: center; }
     </style>
+    <link rel="stylesheet" href="../assets/css/zsem-fonts.css">
+    <link rel="stylesheet" href="../assets/css/shared.css">
 </head>
 <body>
 <div class="dashboard-layout">

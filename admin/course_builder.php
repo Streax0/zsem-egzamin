@@ -70,114 +70,18 @@ if ($activeItemId > 0) {
 $pageTitle = 'Edytor programu: ' . htmlspecialchars($course['title']) . ' — ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css', 'assets/css/courses.css'];
 $base_url = '../';
+$extraCss[] = 'assets/css/management-layout.css';
 include '../includes/header.php';
 $csrfToken = generateCsrfToken('course_admin');
 ?>
 
-<style>
-.builder-layout {
-    display: flex;
-    flex-direction: row;
-    min-height: calc(100vh - 120px);
-    background-color: var(--body-bg);
-    position: relative;
-    z-index: 1;
-}
-.builder-sidebar {
-    width: 340px;
-    min-width: 340px;
-    border-right: 1px solid var(--border-color);
-    background-color: var(--panel-bg);
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    min-height: calc(100vh - 120px);
-}
-.builder-sidebar-header {
-    padding: 1.25rem;
-    border-bottom: 1px solid var(--border-color);
-}
-.builder-sidebar-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1rem;
-}
-.builder-sidebar-footer {
-    padding: 1rem;
-    border-top: 1px solid var(--border-color);
-    background-color: var(--panel-bg);
-}
-.builder-content {
-    flex: 1;
-    padding: 2rem;
-    min-height: 500px;
-    max-width: 100%;
-}
-.main-footer {
-    position: relative;
-    z-index: 10;
-    clear: both;
-    margin-top: 2rem;
-}
-.module-card {
-    border: 1px solid var(--border-color);
-    border-radius: 0.75rem;
-    background: var(--panel-bg);
-    overflow: hidden;
-}
-.module-header {
-    background: color-mix(in srgb, var(--panel-bg) 95%, var(--primary-color));
-    border-bottom: 1px solid var(--border-color);
-    cursor: pointer;
-    user-select: none;
-}
-.module-header:hover {
-    background: color-mix(in srgb, var(--panel-bg) 90%, var(--primary-color));
-}
-.lesson-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-.lesson-item {
-    border-bottom: 1px solid var(--border-color);
-    transition: background-color .15s ease;
-}
-.lesson-item:last-child {
-    border-bottom: none;
-}
-.lesson-item:hover {
-    background-color: color-mix(in srgb, var(--primary-color) 8%, transparent);
-}
-.lesson-item.active {
-    background-color: color-mix(in srgb, var(--primary-color) 14%, transparent);
-    border-left: 3px solid var(--primary-color);
-}
-.lesson-item.active a {
-    font-weight: 600;
-    color: var(--primary-color) !important;
-}
-@media (max-width: 991.98px) {
-    .builder-layout {
-        flex-direction: column;
-    }
-    .builder-sidebar {
-        width: 100%;
-        min-width: 100%;
-        height: auto;
-        min-height: auto;
-        position: static;
-        border-right: none;
-        border-bottom: 1px solid var(--border-color);
-    }
-}
-</style>
+
 
 <div class="dashboard-layout">
     <?php include '../includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include '../includes/topbar.php'; ?>
-        <main class="content-body p-0" id="main-content">
+        <main class="content-body p-0 app-page page-admin page-admin-builder page-editor" id="main-content">
             <div class="builder-layout" data-course-builder data-course-id="<?php echo $courseId; ?>" data-csrf-token="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 
                 <!-- Left Sidebar: Modules & Items Tree -->
@@ -186,7 +90,7 @@ $csrfToken = generateCsrfToken('course_admin');
                         <a href="manage_courses.php" class="btn btn-sm btn-outline-secondary mb-2">
                             <i class="bi bi-arrow-left me-1"></i> Wróć do kursów
                         </a>
-                        <h1 class="h6 fw-bold mb-0 text-truncate" title="<?php echo htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <h1 class="app-page-title h6 fw-bold mb-0 text-truncate" title="<?php echo htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8'); ?>
                         </h1>
                         <span class="badge text-bg-<?php echo $course['status'] === 'active' ? 'success' : 'secondary'; ?> mt-1">

@@ -165,6 +165,8 @@ $hasTargetTime = !empty($maintenanceUntil) && strtotime($maintenanceUntil) > tim
             50% { opacity: 0.3; }
         }
     </style>
+    <link rel="stylesheet" href="assets/css/zsem-fonts.css?v=<?php echo (int)@filemtime(__DIR__ . '/assets/css/zsem-fonts.css'); ?>">
+    <link rel="stylesheet" href="assets/css/shared.css?v=<?php echo (int)@filemtime(__DIR__ . '/assets/css/shared.css'); ?>">
 </head>
 <body>
 

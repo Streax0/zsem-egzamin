@@ -16,6 +16,7 @@
         let pollTimer = null;
         let inFlight = false;
         let failureCount = 0;
+        let renderedHtml = null;
         let previousUnreadCount = badge && !badge.classList.contains('d-none')
             ? parseInt((badge.textContent || '0').replace(/\D+/g, ''), 10) || 0
             : 0;
@@ -144,7 +145,7 @@
             try {
                 const url = new URL(resolveUrl(feedUrl));
                 url.searchParams.set('base', baseUrl);
-                url.searchParams.set('limit', refreshOnOpen ? '10' : '3');
+                url.searchParams.set('limit', '10');
                 url.searchParams.set('_', String(Date.now()));
 
                 const data = window.AppApi?.getJson
@@ -165,10 +166,18 @@
                     return;
                 }
                 failureCount = 0;
-                list.innerHTML = data.html || '';
+                const nextHtml = data.html || '';
+                const menuOpen = Boolean(list.closest('.dropdown-menu')?.classList.contains('show'));
+                const interacting = menuOpen && (list.contains(document.activeElement) || list.scrollTop > 0);
+                if (nextHtml !== renderedHtml && !interacting) {
+                    const scrollTop = list.scrollTop;
+                    list.innerHTML = nextHtml;
+                    list.scrollTop = scrollTop;
+                    renderedHtml = nextHtml;
+                    bindDuelActions();
+                    bindAppStatusActions(list);
+                }
                 updateBadge(Number(data.unread_count || 0));
-                bindDuelActions();
-                bindAppStatusActions(list);
             } catch (error) {
                 failureCount++;
             } finally {

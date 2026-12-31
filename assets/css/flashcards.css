@@ -1,13 +1,13 @@
 /* Flashcards Base Shell & Grid */
 .flashcard-shell {
     max-width: 1240px;
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--font-ui, "DM Sans", system-ui, sans-serif);
 }
 
 /* Banner & Stat Cards */
 .flashcard-hero-banner {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(14, 165, 233, 0.05) 100%);
-    border: 1px solid rgba(37, 99, 235, 0.15);
+    background: linear-gradient(135deg, rgba(169, 63, 38, 0.08) 0%, rgba(129, 178, 154, 0.05) 100%);
+    border: 1px solid rgba(169, 63, 38, 0.15);
     border-radius: 20px;
     padding: 1.5rem 1.75rem;
     box-shadow: 0 10px 30px rgba(15, 23, 42, 0.03);
@@ -22,7 +22,7 @@
     align-items: center;
     gap: 1rem;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-    transition: all 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .flashcard-stat-card:hover {
@@ -76,7 +76,7 @@
     font-weight: 700;
     font-size: 0.85rem;
     color: #334155;
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -84,17 +84,17 @@
 }
 
 .chip-btn:hover {
-    border-color: #2563eb;
-    color: #2563eb;
+    border-color: var(--orange-deep, #a93f26);
+    color: var(--orange-deep, #a93f26);
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 6px 16px rgba(169, 63, 38, 0.12);
 }
 
 .chip-btn.active {
-    background: #2563eb;
+    background: var(--orange-deep, #a93f26);
     color: #ffffff;
-    border-color: #2563eb;
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+    border-color: var(--orange-deep, #a93f26);
+    box-shadow: 0 6px 18px rgba(169, 63, 38, 0.25);
 }
 
 .chip-count {
@@ -136,25 +136,25 @@
     font-size: 0.82rem;
     font-weight: 700;
     color: #475569;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .flashcard-study-builder button:hover,
 .flashcard-difficulty-filter button:hover {
-    border-color: #2563eb;
-    color: #2563eb;
+    border-color: var(--orange-deep, #a93f26);
+    color: var(--orange-deep, #a93f26);
 }
 
 .flashcard-study-builder button.active,
 .flashcard-difficulty-filter button.active {
-    border-color: #2563eb;
-    background: rgba(37, 99, 235, .1);
-    color: #1d4ed8;
+    border-color: var(--orange-deep, #a93f26);
+    background: rgba(169, 63, 38, .1);
+    color: var(--orange-deep, #a93f26);
 }
 
 /* 3D Flip Card Container */
 .flashcard-study-shell {
-    transition: all 0.3s ease;
+    transition: border-radius 0.3s ease, background-color 0.3s ease;
     border-radius: 24px;
 }
 
@@ -203,7 +203,7 @@
     justify-content: center;
     align-items: center;
     box-shadow: 0 20px 50px rgba(15, 23, 42, .08);
-    border: 1px solid rgba(14, 165, 233, .25);
+    border: 1px solid rgba(129, 178, 154, .25);
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -280,7 +280,7 @@
     align-items: center;
     justify-content: center;
     font-size: 1.1rem;
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     cursor: pointer;
     z-index: 10;
     flex-shrink: 0;
@@ -289,11 +289,11 @@
 }
 
 .btn-tts:hover {
-    background: #2563eb;
+    background: var(--orange-deep, #a93f26);
     color: #ffffff;
-    border-color: #2563eb;
+    border-color: var(--orange-deep, #a93f26);
     transform: scale(1.1);
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 8px 20px rgba(169, 63, 38, 0.3);
 }
 
 /* Controls Panel */
@@ -317,20 +317,20 @@
     background: #ffffff;
     color: #475569;
     font-size: 1.15rem;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .ctrl-btn:hover {
-    background: rgba(37, 99, 235, 0.08);
-    color: #2563eb;
-    border-color: rgba(37, 99, 235, 0.4);
+    background: rgba(169, 63, 38, 0.08);
+    color: var(--orange-deep, #a93f26);
+    border-color: rgba(169, 63, 38, 0.4);
     transform: scale(1.05);
 }
 
 .ctrl-btn.active {
-    background: #2563eb !important;
+    background: var(--orange-deep, #a93f26) !important;
     color: #ffffff !important;
-    border-color: #2563eb !important;
+    border-color: var(--orange-deep, #a93f26) !important;
 }
 
 .flashcard-progress-track {
@@ -344,7 +344,7 @@
 .flashcard-progress-fill {
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #2563eb, #10b981);
+    background: linear-gradient(90deg, var(--orange-deep, #a93f26), #10b981);
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     width: 0%;
 }
@@ -360,7 +360,7 @@
     border-radius: 14px;
     font-weight: 800;
     min-height: 50px;
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     font-size: 0.95rem;
 }
 
@@ -406,11 +406,11 @@
     padding: 0.85rem 1.1rem;
     text-align: left;
     color: #0f172a;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .flashcard-list button:hover {
-    border-color: #2563eb;
+    border-color: var(--orange-deep, #a93f26);
     background: #ffffff;
     transform: translateX(3px);
 }
@@ -436,10 +436,10 @@
 }
 
 .flashcard-request-note {
-    border: 1px dashed rgba(37, 99, 235, .3);
+    border: 1px dashed rgba(169, 63, 38, .3);
     border-radius: 14px;
     padding: 1rem;
-    background: rgba(37, 99, 235, .05);
+    background: rgba(169, 63, 38, .05);
     color: #334155;
     font-size: 0.86rem;
     line-height: 1.5;
@@ -638,3 +638,6 @@ body.dark-theme #flashcardStudyShell:fullscreen {
         grid-template-columns: 1fr;
     }
 }
+
+/* Allow vertical scrolling while handling card swipes. */
+#flashcardCard { touch-action: pan-y; }

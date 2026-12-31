@@ -8,7 +8,7 @@ startSecureSession();
 $showSidebar = true;
 
 // Get current UI preferences from cookies for server-side theme rendering
-$currentTheme = $_COOKIE['user_theme'] ?? 'light';
+$currentTheme = 'light';
 $currentFontSize = $_COOKIE['user_font_size'] ?? '16';
 $currentDensity = $_COOKIE['user_density'] ?? 'comfortable';
 $currentAccent = $_COOKIE['user_accent'] ?? '#3b82f6';
@@ -17,7 +17,6 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $currentAccent)) {
 }
 $reduceMotion = ($_COOKIE['reduce_motion'] ?? '0') === '1';
 $dashboardView = $_COOKIE['dashboard_view'] ?? 'balanced';
-$welcomeBannerStyle = $_COOKIE['welcome_banner_style'] ?? 'gradient';
 
 $bodyClasses = [];
 $bodyClasses[] = ($currentTheme === 'dark') ? 'dark-mode' : 'light-mode';
@@ -28,7 +27,6 @@ if ($reduceMotion) {
     $bodyClasses[] = 'reduce-motion';
 }
 $bodyClasses[] = 'dashboard-view-' . (in_array($dashboardView, ['balanced', 'learning', 'compact']) ? $dashboardView : 'balanced');
-$bodyClasses[] = 'welcome-style-' . (in_array($welcomeBannerStyle, ['gradient', 'pure', 'aurora', 'glass']) ? $welcomeBannerStyle : 'gradient');
 $bodyClassStr = implode(' ', $bodyClasses);
 
 // Legacy data/abuse_reports JSON storage reference
@@ -84,13 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Zgłoś naruszenie – ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-        textarea { resize: none; }
-        .preset-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:.75rem; }
-        .preset-option { border:1px solid var(--border-color); border-radius:1rem; padding:.85rem; cursor:pointer; background: var(--panel-bg); }
-        .btn-check:checked + .preset-option { border-color:#dc2626; background:#fff1f2; color:#dc2626; box-shadow:0 0 0 4px rgba(220,38,38,.08); }
-        body.dark-mode .btn-check:checked + .preset-option { background:#450a0a; color:#fca5a5; }
-    </style>
+
 HTML;
 include '../includes/header.php';
 ?>

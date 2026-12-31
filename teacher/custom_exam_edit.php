@@ -136,25 +136,21 @@ $flashMsg = getSessionMessage();
 $pageTitle = ($isEdit ? 'Edytuj' : 'Nowy') . ' sprawdzian – ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-        .q-card { border: 1px solid var(--border-color, #e2e8f0); border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; background: var(--panel-bg, #fafbfc); color: var(--text-main, inherit); transition: all 0.2s; position: relative; }
-        .q-card:hover { border-color: var(--primary-color); box-shadow: 0 4px 12px rgba(59,130,246,0.08); }
-        .q-card .q-number { position: absolute; top: -10px; left: 16px; background: var(--primary-color); color: white; border-radius: 99px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; }
-        body.dark-mode .q-card, [data-bs-theme="dark"] .q-card { background: #1e293b !important; border-color: rgba(148, 163, 184, 0.2) !important; color: #f1f5f9 !important; }
-    </style>
+
 HTML;
+$extraCss[] = 'assets/css/management-layout.css';
 include '../includes/header.php';
 ?>
     <div class="dashboard-layout">
         <?php include '../includes/sidebar.php'; ?>
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-teacher-custom-edit page-editor">
                 <div class="container-fluid p-0">
 
                     <div class="d-flex justify-content-between align-items-center mb-4 animate-in">
                         <div>
-                            <h2 class="fw-bold mb-1">
+                            <h2 class="app-page-title fw-bold mb-1">
                                 <i class="bi bi-<?= $isEdit ? 'pencil' : 'plus-circle-fill' ?> me-2 text-primary"></i>
                                 <?= $isEdit ? 'Edytuj sprawdzian' : 'Nowy sprawdzian' ?>
                             </h2>

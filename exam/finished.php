@@ -128,7 +128,8 @@ if ($showResultsToStudent) {
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="../assets/js/devtools-guard.js"></script>
-    <script src="../assets/js/theme-handler.js"></script>
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
+    <?php renderAppThemeStyles([], '..'); ?>
 </head>
 <body>
 
@@ -138,7 +139,7 @@ if ($showResultsToStudent) {
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-result">
                 <div class="container-fluid p-0">
                     <div class="row justify-content-center">
                         <div class="col-lg-8">
@@ -146,7 +147,7 @@ if ($showResultsToStudent) {
                             <!-- Result Header -->
                             <div class="dashboard-panel text-center mb-4 animate-in">
                                 <i class="bi bi-check-circle-fill display-1 text-success mb-3 d-block"></i>
-                                <h2 class="fw-bold">Sprawdzian zakończony!</h2>
+                                <h2 class="app-page-title fw-bold">Sprawdzian zakończony!</h2>
                                 <p class="text-muted"><?= htmlspecialchars($session['title']) ?></p>
 
                                 <?php if ($showResultsToStudent): ?>

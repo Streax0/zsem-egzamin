@@ -22,6 +22,8 @@ requireLogin(true);
     <?php endif; ?>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/devtools-guard.js', '../')); ?>"></script>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js', '../')); ?>"></script>
+    <link rel="stylesheet" href="../assets/css/zsem-fonts.css">
+    <link rel="stylesheet" href="../assets/css/shared.css">
 </head>
 <body>
 <div class="layout">

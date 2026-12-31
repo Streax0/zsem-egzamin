@@ -97,30 +97,22 @@ switch ($duel['status']) {
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="../assets/js/devtools-guard.js"></script>
-    <script src="../assets/js/theme-handler.js"></script>
-    <style>
-        .lobby-hero { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); color: #fff; border-radius: 26px; padding: 2rem; position: relative; overflow: hidden; }
-        .lobby-hero::after { content: ''; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.1); }
-        .lobby-status-badge { font-size: .85rem; letter-spacing: .08em; }
-        .duel-card { border-radius: 24px; border: 1px solid rgba(148,163,184,.16); }
-        .duel-card p { margin-bottom: 0.5rem; }
-        .status-ring { width: 96px; height: 96px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); }
-        .status-ring strong { display: block; font-size: 1rem; }
-        .status-ring span { font-size: .8rem; color: rgba(255,255,255,.85); }
-    </style>
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
+
+    <?php renderAppThemeStyles(['assets/css/learning-layout.css'], '..'); ?>
 </head>
 <body>
     <div class="dashboard-layout">
         <?php include '../includes/sidebar.php'; ?>
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main class="content-body">
+            <main class="content-body app-page page-duel-lobby page-lobby">
                 <div class="container-fluid p-0">
                     <div class="lobby-hero mb-4">
                         <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-start">
                             <div>
                                 <span class="badge bg-white bg-opacity-15 rounded-pill lobby-status-badge mb-3">Lobby</span>
-                                <h1 class="fw-900 mb-2">Pojedynek: <?= htmlspecialchars($duel['challenger_name']) ?> vs <?= htmlspecialchars($duel['opponent_name']) ?></h1>
+                                <h1 class="app-page-title fw-900 mb-2">Pojedynek: <?= htmlspecialchars($duel['challenger_name']) ?> vs <?= htmlspecialchars($duel['opponent_name']) ?></h1>
                                 <p class="lead opacity-85"><?= htmlspecialchars($statusText) ?></p>
                             </div>         </div>
                             <div class="status-ring text-center">

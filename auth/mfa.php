@@ -76,6 +76,7 @@ $csrf = generateCsrfToken('mfa');
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="../assets/css/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/zsem-fonts.css">
     <link rel="stylesheet" href="../assets/css/auth.css">
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
@@ -88,17 +89,20 @@ $csrf = generateCsrfToken('mfa');
             place-items: center;
             gap: .75rem;
             padding: 1rem;
-            border: 1px solid #dbe4f0;
+            border: 2px solid #1e1b18;
             border-radius: 12px;
-            background: #f8fafc;
+            background: #f5f0e6;
+            box-shadow: 4px 4px 0 #1e1b18;
             margin-bottom: 1rem;
         }
         .totp-qr-card img {
-            width: 220px;
-            height: 220px;
+            width: 200px;
+            height: 200px;
             max-width: 100%;
+            padding: 6px;
             background: #fff;
-            border-radius: 8px;
+            border: 2px solid #1e1b18;
+            border-radius: 10px;
         }
     </style>
 </head>
@@ -107,12 +111,14 @@ $csrf = generateCsrfToken('mfa');
     <section class="auth-info-panel" aria-label="2FA">
         <div>
             <div class="auth-brand"><i class="bi bi-shield-check"></i> ZSEM Tech</div>
-            <h1>Weryfikacja 2FA</h1>
-            <p class="text-muted fs-5 mb-0"><?= $mfaRequired ? 'Konta administratora wymagają kodu TOTP przed dostępem do panelu.' : '2FA jest opcjonalne i można je włączyć jako dodatkową ochronę konta.' ?></p>
+            <div class="mt-4">
+                <span class="auth-kicker">Ochrona konta · TOTP</span>
+                <h1>Weryfikacja <em>2FA</em></h1>
+                <p class="text-muted fs-5 mb-0"><?= $mfaRequired ? 'Konta administratora wymagają kodu TOTP przed dostępem do panelu.' : '2FA jest opcjonalne i można je włączyć jako dodatkową ochronę konta.' ?></p>
         </div>
         <div class="auth-feature-grid mt-4">
-            <div class="auth-feature-card"><strong>TOTP</strong><br><span class="small text-muted">Google/Microsoft/Authy</span></div>
-            <div class="auth-feature-card"><strong>Recovery</strong><br><span class="small text-muted">kody awaryjne</span></div>
+            <div class="auth-feature-card"><strong>TOTP</strong><span class="small text-muted">Google / Microsoft / Authy</span></div>
+            <div class="auth-feature-card"><strong>Recovery</strong><span class="small text-muted">kody awaryjne</span></div>
         </div>
     </section>
 

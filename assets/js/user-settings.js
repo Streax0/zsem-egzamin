@@ -80,7 +80,6 @@
     function syncSettingsMiniCards() {
         const notify = document.querySelector('[data-settings-mini="notify"] [data-settings-mini-value]');
         const layout = document.querySelector('[data-settings-mini="layout"] [data-settings-mini-value]');
-        const theme = document.querySelector('[data-settings-mini="theme"] [data-settings-mini-value]');
         const notifyEnabled = safeStorage.getItem('notify_new_tests', '0') === '1';
         const soundsEnabled = safeStorage.getItem('ui_sounds', '0') === '1';
         const dbViewEl = document.getElementById('dashboardView');
@@ -89,11 +88,8 @@
         const defaultMode = defModeEl ? defModeEl.value : readPreference('default_test_mode', 'exam');
         const extTabEl = document.getElementById('externalTabSwitch');
         const external = extTabEl ? extTabEl.checked : false;
-        const themeValue = document.body.classList.contains('dark-mode') ? 'Ciemny' : 'Jasny';
         if (notify) notify.textContent = notifyEnabled ? 'Włączone' : 'Wyłączone';
         if (layout) layout.textContent = dashboardLabels[dashboard] || 'Zbalansowany';
-        if (theme) theme.textContent = themeValue;
-        setPreferenceStatus('theme', themeValue);
         setPreferenceStatus('dashboard', dashboardLabels[dashboard] || dashboard);
         setPreferenceStatus('defaultMode', defaultModeLabels[defaultMode] || defaultMode);
         setPreferenceStatus('external', external ? 'Nowa karta' : 'Ta sama karta');
@@ -107,12 +103,8 @@
             const target = document.querySelector(`[data-settings-overview="${key}"] [data-settings-overview-value]`);
             if (target) target.textContent = value;
         };
-        const themeSelEl = document.getElementById('themeSelect');
-        const themeVal = themeSelEl ? themeSelEl.value : 'auto';
-        const themeValue = themeVal === 'dark' ? 'Ciemny' : (themeVal === 'auto' ? 'Automatyczny' : 'Jasny');
         const densSelEl = document.getElementById('densitySelect');
         const densityValue = (densSelEl ? densSelEl.value : 'comfortable') === 'compact' ? 'Kompakt' : 'Wygodny';
-        setOverview('theme', themeValue);
         setOverview('density', densityValue);
     }
 
@@ -122,92 +114,6 @@
         }
         syncSettingsMiniCards();
         syncSettingsOverviewCards();
-    }
-
-    function updateThemeLivePreview(primary, secondary) {
-        const previewBanner = document.getElementById('themePreviewBanner');
-        const previewBtn = document.getElementById('themePreviewBtn');
-        const previewBadge = document.getElementById('accentSecondaryPreview') || document.getElementById('themePreviewBadge');
-        const previewProgress = document.getElementById('themeProgress') || document.getElementById('themePreviewProgress');
-        const previewPrimaryHex = document.getElementById('themePreviewPrimaryHex');
-        const previewSecondaryHex = document.getElementById('themePreviewSecondaryHex');
-
-        if (previewBanner) {
-            previewBanner.style.background = `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`;
-        }
-        if (previewBtn) {
-            previewBtn.style.background = primary;
-            previewBtn.style.borderColor = primary;
-        }
-        if (previewBadge) {
-            previewBadge.style.color = secondary;
-            previewBadge.style.borderColor = secondary;
-            previewBadge.style.background = `color-mix(in srgb, ${secondary} 15%, transparent)`;
-        }
-        if (previewProgress) {
-            previewProgress.style.background = `linear-gradient(90deg, ${primary}, ${secondary})`;
-        }
-        if (previewPrimaryHex) previewPrimaryHex.textContent = primary;
-        if (previewSecondaryHex) previewSecondaryHex.textContent = secondary;
-    }
-
-    function syncAccentUi(accentColor, secondaryColor) {
-        const primary = /^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : readPreference('user_accent', '#3b82f6');
-        const secondary = /^#[0-9a-fA-F]{6}$/.test(secondaryColor) ? secondaryColor : readPreference('user_accent_secondary', '#10b981');
-
-        let foundPrimaryPreset = false;
-        document.querySelectorAll('.accent-dot:not(.secondary-dot)').forEach(dot => {
-            const dotColor = dot.getAttribute('data-color');
-            if (dotColor && dotColor.toLowerCase() === primary.toLowerCase()) {
-                dot.classList.add('active');
-                foundPrimaryPreset = true;
-            } else {
-                dot.classList.remove('active');
-            }
-        });
-        const customInput = document.getElementById('accentColor');
-        if (customInput) {
-            customInput.value = primary;
-            customInput.style.setProperty('--accent-custom-color', primary);
-            if (!foundPrimaryPreset) {
-                customInput.classList.add('active');
-            } else {
-                customInput.classList.remove('active');
-            }
-        }
-
-        let foundSecondaryPreset = false;
-        document.querySelectorAll('.secondary-accent-dot, .accent-dot.secondary-dot').forEach(dot => {
-            const dotColor = dot.getAttribute('data-color');
-            if (dotColor && dotColor.toLowerCase() === secondary.toLowerCase()) {
-                dot.classList.add('active');
-                foundSecondaryPreset = true;
-            } else {
-                dot.classList.remove('active');
-            }
-        });
-        const customSecondaryInput = document.getElementById('accentColorSecondary');
-        if (customSecondaryInput) {
-            customSecondaryInput.value = secondary;
-            customSecondaryInput.style.setProperty('--accent-custom-color', secondary);
-            if (!foundSecondaryPreset) {
-                customSecondaryInput.classList.add('active');
-            } else {
-                customSecondaryInput.classList.remove('active');
-            }
-        }
-
-        updateThemeLivePreview(primary, secondary);
-    }
-
-    function syncWelcomeBannerStyleUi(activeStyle) {
-        document.querySelectorAll('.welcome-banner-style-card').forEach(card => {
-            if (card.getAttribute('data-style') === activeStyle) {
-                card.classList.add('active');
-            } else {
-                card.classList.remove('active');
-            }
-        });
     }
 
     window.previewAvatar = function (input) {
@@ -239,42 +145,8 @@
         }
     };
 
-    window.selectWelcomeBannerStyle = function (style) {
-        const select = document.getElementById('welcomeBannerStyleSelect');
-        if (select) {
-            select.value = style;
-            if (window.updateWelcomeBannerStyleSetting) {
-                window.updateWelcomeBannerStyleSetting(style);
-            }
-            applyUiPreferences();
-        }
-        syncWelcomeBannerStyleUi(style);
-    };
-
-    window.pickAccent = function (color) {
-        const input = document.getElementById('accentColor');
-        if (input) input.value = color;
-        if (window.updateAccentSetting) {
-            window.updateAccentSetting(color);
-        }
-        applyUiPreferences();
-        const secondary = readPreference('user_accent_secondary', '#10b981');
-        syncAccentUi(color, secondary);
-    };
-
-    window.pickSecondaryAccent = function (color) {
-        const input = document.getElementById('accentColorSecondary');
-        if (input) input.value = color;
-        if (window.updateSecondaryAccentSetting) {
-            window.updateSecondaryAccentSetting(color);
-        }
-        applyUiPreferences();
-        const primary = readPreference('user_accent', '#3b82f6');
-        syncAccentUi(primary, color);
-    };
-
     window.resetUiPrefs = function () {
-        ['user_density','user_accent','user_accent_secondary','reduce_motion','user_font_size','user_theme','user_theme_explicit','dashboard_view','default_test_mode','external_new_tab','welcome_banner_style'].forEach(n => {
+        ['user_density','user_accent','user_accent_secondary','reduce_motion','user_font_size','user_theme','user_theme_explicit','dashboard_view','default_test_mode','external_new_tab'].forEach(n => {
             const secure = location.protocol === 'https:' ? '; Secure' : '';
             document.cookie = `${n}=; path=/; max-age=0; SameSite=Lax${secure}`;
             try { safeStorage.removeItem(n); } catch (error) {}
@@ -455,23 +327,9 @@
         const fontInput = document.getElementById(fontIds[font] || 'fontMedium');
         if (fontInput) fontInput.checked = true;
 
-        const explicitTheme = readPreference('user_theme_explicit', '0') === '1';
-        let theme = readPreference('user_theme', 'auto');
-        if (!explicitTheme && theme === 'light') theme = 'auto';
-        const themeSelect = document.getElementById('themeSelect');
-        if (themeSelect) themeSelect.value = ['auto', 'light', 'dark'].includes(theme) ? theme : 'auto';
-
         const density = readPreference('user_density', 'comfortable');
         const densitySelect = document.getElementById('densitySelect');
         if (densitySelect) densitySelect.value = density === 'compact' ? 'compact' : 'comfortable';
-
-        const accent = readPreference('user_accent', '#3b82f6');
-        const accentInput = document.getElementById('accentColor');
-        if (accentInput && /^#[0-9a-fA-F]{6}$/.test(accent)) accentInput.value = accent;
-
-        const secondaryAccent = readPreference('user_accent_secondary', '#10b981');
-        const secondaryAccentInput = document.getElementById('accentColorSecondary');
-        if (secondaryAccentInput && /^#[0-9a-fA-F]{6}$/.test(secondaryAccent)) secondaryAccentInput.value = secondaryAccent;
 
         const dashboard = readPreference('dashboard_view', 'balanced');
         const dashboardSelect = document.getElementById('dashboardView');
@@ -480,12 +338,6 @@
         const defaultMode = readPreference('default_test_mode', 'exam');
         const defaultModeSelect = document.getElementById('defaultTestMode');
         if (defaultModeSelect && ['exam', 'practice', 'single'].includes(defaultMode)) defaultModeSelect.value = defaultMode;
-
-        const welcomeStyle = readPreference('welcome_banner_style', 'gradient');
-        const welcomeStyleSelect = document.getElementById('welcomeBannerStyleSelect');
-        if (welcomeStyleSelect && ['gradient', 'pure', 'aurora', 'glass'].includes(welcomeStyle)) welcomeStyleSelect.value = welcomeStyle;
-        syncWelcomeBannerStyleUi(welcomeStyle);
-        syncAccentUi(accent, secondaryAccent);
 
         const motion = document.getElementById('motionSwitch');
         if (motion) motion.checked = readPreference('reduce_motion', '0') === '1';
@@ -504,43 +356,11 @@
         if (sounds) sounds.checked = safeStorage.getItem('ui_sounds', '0') === '1';
         applyUiPreferences();
 
-        const primaryInput = document.getElementById('accentColor');
-        const secondaryInput = document.getElementById('accentColorSecondary');
-
-        if (primaryInput) {
-            primaryInput.addEventListener('input', (e) => {
-                const p = e.target.value;
-                const s = secondaryInput?.value || readPreference('user_accent_secondary', '#10b981');
-                window.previewAccentColors?.(p, s);
-                updateThemeLivePreview(p, s);
-            });
-            primaryInput.addEventListener('change', (e) => {
-                window.pickAccent(e.target.value);
-            });
-        }
-
-        if (secondaryInput) {
-            secondaryInput.addEventListener('input', (e) => {
-                const s = e.target.value;
-                const p = primaryInput?.value || readPreference('user_accent', '#3b82f6');
-                window.previewAccentColors?.(p, s);
-                updateThemeLivePreview(p, s);
-            });
-            secondaryInput.addEventListener('change', (e) => {
-                window.pickSecondaryAccent(e.target.value);
-            });
-        }
-
-        document.querySelectorAll('#dashboardView, #defaultTestMode, #themeSelect, #densitySelect, #notifySwitch, #soundsSwitch, #externalTabSwitch, #motionSwitch, #welcomeBannerStyleSelect').forEach((el) => {
+        document.querySelectorAll('#dashboardView, #defaultTestMode, #densitySelect, #notifySwitch, #soundsSwitch, #externalTabSwitch, #motionSwitch').forEach((el) => {
             el.addEventListener('change', () => setTimeout(() => {
                 applyUiPreferences();
                 syncSettingsMiniCards();
                 syncSettingsOverviewCards();
-                const accent = readPreference('user_accent', '#3b82f6');
-                const secondary = readPreference('user_accent_secondary', '#10b981');
-                syncAccentUi(accent, secondary);
-                const welcomeStyle = readPreference('welcome_banner_style', 'gradient');
-                syncWelcomeBannerStyleUi(welcomeStyle);
             }, 40));
         });
 

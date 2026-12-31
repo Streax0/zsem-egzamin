@@ -8,7 +8,7 @@ startSecureSession();
 $showSidebar = true;
 
 // Get current UI preferences from cookies for server-side theme rendering
-$currentTheme = $_COOKIE['user_theme'] ?? 'light';
+$currentTheme = 'light';
 $currentFontSize = $_COOKIE['user_font_size'] ?? '16';
 $currentDensity = $_COOKIE['user_density'] ?? 'comfortable';
 $currentAccent = $_COOKIE['user_accent'] ?? '#3b82f6';
@@ -17,7 +17,6 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $currentAccent)) {
 }
 $reduceMotion = ($_COOKIE['reduce_motion'] ?? '0') === '1';
 $dashboardView = $_COOKIE['dashboard_view'] ?? 'balanced';
-$welcomeBannerStyle = $_COOKIE['welcome_banner_style'] ?? 'gradient';
 
 $bodyClasses = [];
 $bodyClasses[] = ($currentTheme === 'dark') ? 'dark-mode' : 'light-mode';
@@ -28,15 +27,13 @@ if ($reduceMotion) {
     $bodyClasses[] = 'reduce-motion';
 }
 $bodyClasses[] = 'dashboard-view-' . (in_array($dashboardView, ['balanced', 'learning', 'compact']) ? $dashboardView : 'balanced');
-$bodyClasses[] = 'welcome-style-' . (in_array($welcomeBannerStyle, ['gradient', 'pure', 'aurora', 'glass']) ? $welcomeBannerStyle : 'gradient');
 $bodyClassStr = implode(' ', $bodyClasses);
 ?>
 <?php
 $pageTitle = 'Współpraca - ZSEM Tech';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-    </style>
+
 HTML;
 include '../includes/header.php';
 ?>
@@ -44,7 +41,7 @@ include '../includes/header.php';
     <?php if ($showSidebar) include '../includes/sidebar.php'; ?>
     <div class="main-container" style="<?php echo !$showSidebar ? 'margin-left: 0;' : ''; ?>">
         <?php if ($showSidebar) include '../includes/topbar.php'; ?>
-        <main role="main" class="content-body">
+        <main role="main" class="content-body app-page page-article">
             <div class="container py-4" style="max-width: 960px;">
                 <a href="../index.php" class="btn btn-light mb-4 rounded-pill shadow-sm"><i class="bi bi-arrow-left me-2"></i>Powrót</a>
 
@@ -55,7 +52,7 @@ include '../includes/header.php';
                                 <i class="bi bi-people-fill"></i>
                                 <span style="color: #ffffff; font-weight: 800;">Nauczyciele</span>
                             </div>
-                            <h1 class="h2" style="font-weight: 800; color: #ffffff;"><i class="bi bi-briefcase-fill me-2"></i>Współpraca</h1>
+                            <h1 class="app-page-title h2" style="font-weight: 800; color: #ffffff;"><i class="bi bi-briefcase-fill me-2"></i>Współpraca</h1>
                             <p class="mb-0 text-white" style="font-size: 1.05rem; line-height: 1.6; font-weight: 500; opacity: 0.95;">Jeśli jesteś nauczycielem przedmiotów zawodowych lub informatycznych i chciałbyś pomóc rozwijać platformę, zapraszamy do kontaktu!</p>
                         </div>
                         <div class="hero-right d-none d-lg-flex align-items-center justify-content-end">

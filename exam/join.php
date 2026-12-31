@@ -152,7 +152,7 @@ if (!$isGuest && !$savedData) {
 }
 
 // Get current UI preferences from cookies for server-side theme rendering
-$currentTheme = $_COOKIE['user_theme'] ?? 'light';
+$currentTheme = 'light';
 $currentFontSize = $_COOKIE['user_font_size'] ?? '16';
 $currentDensity = $_COOKIE['user_density'] ?? 'comfortable';
 $currentAccent = $_COOKIE['user_accent'] ?? '#3b82f6';
@@ -161,7 +161,6 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $currentAccent)) {
 }
 $reduceMotion = ($_COOKIE['reduce_motion'] ?? '0') === '1';
 $dashboardView = $_COOKIE['dashboard_view'] ?? 'balanced';
-$welcomeBannerStyle = $_COOKIE['welcome_banner_style'] ?? 'gradient';
 
 $bodyClasses = [];
 $bodyClasses[] = ($currentTheme === 'dark') ? 'dark-mode' : 'light-mode';
@@ -172,7 +171,6 @@ if ($reduceMotion) {
     $bodyClasses[] = 'reduce-motion';
 }
 $bodyClasses[] = 'dashboard-view-' . (in_array($dashboardView, ['balanced', 'learning', 'compact']) ? $dashboardView : 'balanced');
-$bodyClasses[] = 'welcome-style-' . (in_array($welcomeBannerStyle, ['gradient', 'pure', 'aurora', 'glass']) ? $welcomeBannerStyle : 'gradient');
 $bodyClassStr = implode(' ', $bodyClasses);
 ?>
 <!DOCTYPE html>
@@ -185,79 +183,11 @@ $bodyClassStr = implode(' ', $bodyClasses);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="../assets/css/fonts.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('../assets/css/style.css')); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('../assets/css/dashboard-new.css')); ?>">
-    <script src="<?php echo htmlspecialchars(assetUrl('../assets/js/theme-handler.js')); ?>"></script>
-    <style>
-        .qr-scan-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-        }
-        .qr-scan-panel {
-            display: none;
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid #d1d5db;
-            border-radius: 1rem;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .qr-scan-panel.active {
-            display: block;
-        }
-        .qr-scan-video {
-            width: 100%;
-            border-radius: 1rem;
-            background: #000;
-            height: 210px;
-            object-fit: cover;
-        }
-        .qr-scan-status {
-            font-size: 0.95rem;
-            color: #475569;
-        }
-        .qr-scan-actions {
-            display: flex;
-            gap: 0.75rem;
-            margin-top: 0.75rem;
-            flex-wrap: wrap;
-        }
-        .qr-scan-actions .btn {
-            flex: 1;
-        }
-        .qr-desktop-note {
-            color: #64748b;
-            font-size: .85rem;
-            display: none;
-        }
-        .join-hero-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: .45rem;
-            width: fit-content;
-            padding: .45rem .8rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, .16);
-            color: #fff;
-            font-size: .82rem;
-            font-weight: 800;
-            letter-spacing: .04em;
-            text-transform: uppercase;
-            border: 1px solid rgba(255, 255, 255, .28);
-        }
-        @media (min-width: 768px) {
-            .qr-desktop-note {
-                display: block;
-            }
-        }
-        @media (max-width: 767px) {
-            .qr-scan-panel {
-                background: rgba(248, 250, 252, 0.98);
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/style.css', '..')); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/dashboard-new.css', '..')); ?>">
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
+
+    <?php renderAppThemeStyles([], '..'); ?>
 </head>
 <body class="<?php echo htmlspecialchars($bodyClassStr); ?>">
 
@@ -267,13 +197,13 @@ $bodyClassStr = implode(' ', $bodyClasses);
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-join">
                 <div class="container-fluid p-0">
                     <div class="join-exam-shell">
                         <div class="join-hero-panel animate-in">
                             <div class="join-hero-icon"><i class="bi bi-qr-code-scan"></i></div>
                             <span class="join-hero-kicker mb-3"><i class="bi bi-lightning-charge"></i> Sprawdzian nauczyciela</span>
-                            <h1 class="h2" style="color: #fff;">Dołącz bez odświeżania i czekaj w lobby.</h1>
+                            <h1 class="app-page-title h2">Dołącz bez odświeżania i czekaj w lobby.</h1>
                             <p>Wpisz kod z tablicy albo zeskanuj QR. Po dołączeniu zobaczysz status sesji i start sprawdzianu w czasie rzeczywistym.</p>
                             <div class="join-steps">
                                 <div><span>1</span> Kod lub QR</div>

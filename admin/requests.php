@@ -81,7 +81,7 @@ include '../includes/header.php';
 
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-admin">
                 <div class="container-fluid">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>

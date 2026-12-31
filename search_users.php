@@ -43,128 +43,15 @@ if (!empty($query)) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="assets/css/fonts.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/dashboard-new.css">
+    <?php renderStylesheets(['assets/css/style.css', 'assets/css/dashboard-new.css']); ?>
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="assets/js/devtools-guard.js"></script>
-    <script src="assets/js/theme-handler.js"></script>
-    <style>
-        .user-search-hero {
-            border-radius: 28px;
-            padding: clamp(1.25rem, 3vw, 2.35rem);
-            background:
-                radial-gradient(circle at 90% 10%, rgba(255,255,255,.22), transparent 26%),
-                linear-gradient(135deg, var(--primary-color-dark), #0f172a);
-            color: #fff;
-            box-shadow: 0 18px 44px rgba(37, 99, 235, .18);
-        }
-        .user-search-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1rem;
-        }
-        .user-result-card {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            min-height: 100%;
-            padding: 1rem;
-            border-radius: 22px;
-            background: #fff;
-            border: 1px solid rgba(148, 163, 184, .18);
-            box-shadow: 0 14px 34px rgba(15, 23, 42, .06);
-            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-        }
-        .user-result-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(59, 130, 246, .35);
-            box-shadow: 0 20px 44px rgba(37, 99, 235, .1);
-        }
-        .user-result-main {
-            display: flex;
-            align-items: center;
-            gap: .9rem;
-            min-width: 0;
-            color: inherit;
-            text-decoration: none;
-        }
-        .user-avatar-search {
-            width: 54px;
-            height: 54px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 auto;
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-color-dark));
-            color: #fff;
-            font-weight: 900;
-            font-size: 1.25rem;
-            box-shadow: 0 10px 24px rgba(59, 130, 246, .22);
-        }
-        img.user-avatar-search {
-            object-fit: cover;
-            background: #e5e7eb;
-        }
-        .user-status-row,
-        .user-card-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: .5rem;
-        }
-        .user-card-actions {
-            justify-content: space-between;
-            border-top: 1px solid rgba(148, 163, 184, .16);
-            padding-top: .85rem;
-        }
-        .user-status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: .35rem;
-            padding: .35rem .65rem;
-            border-radius: 999px;
-            font-size: .72rem;
-            font-weight: 800;
-            letter-spacing: .02em;
-            text-transform: uppercase;
-            background: rgba(148, 163, 184, .12);
-            color: #475569;
-        }
-        .user-status-pill.is-online {
-            background: rgba(34, 197, 94, .12);
-            color: #15803d;
-        }
-        .user-status-pill.is-friend {
-            background: rgba(34, 197, 94, .12);
-            color: #15803d;
-        }
-        .user-status-pill.is-waiting {
-            background: rgba(245, 158, 11, .14);
-            color: #b45309;
-        }
-        body.dark-mode .user-result-card {
-            background: rgba(15, 23, 42, .86);
-            border-color: rgba(148, 163, 184, .22);
-        }
-        body.dark-mode .user-status-pill {
-            color: #cbd5e1;
-            background: rgba(148, 163, 184, .14);
-        }
-        @media (max-width: 575.98px) {
-            .user-card-actions > .btn,
-            .user-card-actions > form,
-            .user-card-actions form .btn {
-                width: 100%;
-            }
-            .user-card-actions form.d-flex {
-                flex-wrap: wrap;
-            }
-        }
-    </style>
+<?php renderThemeHandler(); ?>
+
+    <?php renderAppThemeStyles(['assets/css/account-layout.css']); ?>
 </head>
 <body>
 
@@ -174,12 +61,12 @@ if (!empty($query)) {
         <div class="main-container">
             <?php include 'includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-people">
                 <div class="container-fluid p-0">
-                    
+
                     <section class="user-search-hero mb-4 animate-in">
                         <span class="badge bg-white bg-opacity-25 rounded-pill mb-3">Społeczność</span>
-                        <h2 class="fw-900 mb-2"><?php echo $query !== '' ? 'Wyniki wyszukiwania' : 'Lista użytkowników'; ?></h2>
+                        <h2 class="app-page-title fw-900 mb-2"><?php echo $query !== '' ? 'Wyniki wyszukiwania' : 'Lista użytkowników'; ?></h2>
                         <p class="mb-0">
                             <?php echo $query !== '' ? 'Dla frazy: "' . htmlspecialchars($query) . '"' : 'Przeglądaj aktywne konta, statusy i relacje znajomych.'; ?>
                         </p>

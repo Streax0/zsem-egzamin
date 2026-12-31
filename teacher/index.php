@@ -121,13 +121,13 @@ include '../includes/header.php';
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-teaching">
                 <div class="container-fluid p-0">
 
                     <!-- Header -->
                     <div class="d-flex justify-content-between align-items-center mb-4 animate-in">
                         <div>
-                            <h2 class="fw-bold mb-1"><i class="bi bi-clipboard2-pulse-fill me-2 text-primary"></i>Panel Nauczyciela</h2>
+                            <h2 class="app-page-title fw-bold mb-1"><i class="bi bi-clipboard2-pulse-fill me-2 text-primary"></i>Panel Nauczyciela</h2>
                             <p class="text-muted">Twórz i zarządzaj sprawdzianami dla uczniów.</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap">

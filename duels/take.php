@@ -116,14 +116,15 @@ $initialProgressPct = count($questions) > 0 ? round((($initialStep + 1) / count(
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="../assets/js/devtools-guard.js"></script>
-    <script src="../assets/js/theme-handler.js"></script>
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
+    <?php renderAppThemeStyles([], '..'); ?>
 </head>
 <body class="duel-live duel-page-shell">
     <div class="dashboard-layout">
         <?php include '../includes/sidebar.php'; ?>
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main role="main" class="content-body duel-live-main">
+            <main role="main" class="content-body duel-live-main app-page page-session">
                 <div class="duel-arena-header text-center">
                     <div class="duel-arena-badge mb-2"><i class="bi bi-lightning-charge-fill me-1"></i> Pojedynek na żywo</div>
                     <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">

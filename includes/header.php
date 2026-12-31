@@ -5,23 +5,14 @@ if (!isset($pageTitle)) {
 if (!isset($base_url)) {
     $base_url = file_exists('config/db.php') ? '' : '../';
 }
-$userThemeCookie = $_COOKIE['user_theme'] ?? 'auto';
-$isDarkServer = ($userThemeCookie === 'dark');
-if ($isDarkServer) {
-    if (!isset($bodyClasses)) {
-        $bodyClasses = [];
-    }
-    if (!in_array('dark-mode', $bodyClasses, true)) {
-        $bodyClasses[] = 'dark-mode';
-    }
-}
+$isDarkServer = false;
 ?>
 <!DOCTYPE html>
 <html lang="pl"<?php echo $isDarkServer ? ' class="dark-mode" data-bs-theme="dark"' : ''; ?>>
 <head>
     <link rel="icon" href="<?php echo htmlspecialchars($base_url); ?>zsemtech_profile.ico" type="image/x-icon">
     <link rel="manifest" href="<?php echo htmlspecialchars($base_url); ?>assets/manifest.webmanifest">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#f5f0e6">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <?php
@@ -74,20 +65,18 @@ if ($isDarkServer) {
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
-    <link rel="preload" href="<?php echo htmlspecialchars($base_url); ?>assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?php echo htmlspecialchars($base_url); ?>assets/fonts/dm-sans-400-normal-40fe3c.woff2" as="font" type="font/woff2" crossorigin>
     <link href="<?php echo htmlspecialchars($base_url); ?>assets/css/fonts.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/style.css', rtrim($base_url, '/'))); ?>">
-    <?php if (isset($extraCss)): ?>
-        <?php foreach ($extraCss as $cssFile): ?>
-            <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl($cssFile, rtrim($base_url, '/'))); ?>">
-        <?php endforeach; ?>
-    <?php endif; ?>
+    <?php
+    $stylePaths = array_merge(['assets/css/style.css'], $extraCss ?? [], ['assets/css/zsem-fonts.css', 'assets/css/shared.css']);
+    renderStylesheets($stylePaths, rtrim($base_url, '/'));
+    ?>
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/devtools-guard.js', rtrim($base_url, '/'))); ?>"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js', rtrim($base_url, '/'))); ?>"></script>
+    <?php renderThemeHandler(rtrim($base_url, '/')); ?>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/utils.js', rtrim($base_url, '/'))); ?>"></script>
     <?php if (isset($extraHead)): echo $extraHead; endif; ?>
 </head>

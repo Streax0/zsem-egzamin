@@ -3,794 +3,529 @@ require_once 'includes/session.php';
 require_once 'includes/functions.php';
 startSecureSession();
 
-$pageTitle = 'ZSEM Tech – Nowoczesna Platforma Edukacyjna i Testy Egzaminacyjne INF / EE';
+$loggedIn = !empty($_SESSION['user_id']);
+
+$pageTitle = 'ZSEM Tech – darmowa platforma do egzaminów zawodowych IT';
 $extraCss = ['assets/css/landing.css'];
 $extraHead = '
-    <meta name="description" content="ZSEM Tech: oficjalna baza ponad 5000 pytań egzaminacyjnych CKE dla kwalifikacji INF.02, INF.03, INF.04, EE.08 i EE.09. Sprawdziany nauczyciela, tryb gościa, pojedynki 1v1 i fiszki IT.">
-    <meta name="keywords" content="egzamin zawodowy, inf.02, ee.08, e.12, inf.03, technik informatyk, arkusze cke, testy egzaminacyjne, zsem tech">
-    <meta property="og:locale" content="pl_PL">
-    <meta property="og:title" content="ZSEM Tech – Egzaminy Zawodowe INF & EE | Platforma Edukacyjna">
-    <meta property="og:description" content="Przygotuj się do egzaminu zawodowego z bazą pytań CKE, bierz udział w pojedynkach 1v1 i rozwiązuj sprawdziany szkolne online.">
+    <meta name="description" content="ZSEM Tech to darmowa platforma do nauki do egzaminów IT: ponad 5000 pytań ćwiczeniowych, fiszki, sprawdziany klasowe, pojedynki 1 na 1 i moduły nauki dla kwalifikacji INF.02, INF.03, INF.04, INF.07 i INF.08.">
+    <meta property="og:title" content="ZSEM Tech – przygotuj się do egzaminów IT">
+    <meta property="og:description" content="Ponad 5000 pytań, natychmiastowe wyjaśnienia i narzędzia do śledzenia postępów. Darmowe dla każdego ucznia.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://zsem-egzamin.online/">
-    <meta property="og:image" content="https://zsem-egzamin.online/zsemtech_profile.ico">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="ZSEM Tech – Egzaminy Zawodowe INF & EE | Platforma Edukacyjna">
-    <meta name="twitter:description" content="Przygotuj się do egzaminu zawodowego z bazą pytań CKE, bierz udział w pojedynkach 1v1 i rozwiązuj sprawdziany szkolne online.">
-    <meta name="twitter:image" content="https://zsem-egzamin.online/zsemtech_profile.ico">
-    <link rel="canonical" href="/">
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebSite",
-          "@id": "https://zsem-egzamin.online/#website",
-          "url": "https://zsem-egzamin.online/",
-          "name": "ZSEM Tech",
-          "description": "Oficjalna platforma edukacyjna do przygotowania do egzaminów zawodowych CKE INF.02, EE.08, E.12",
-          "inLanguage": "pl-PL"
-        },
-        {
-          "@type": "EducationalOrganization",
-          "@id": "https://zsem-egzamin.online/#organization",
-          "name": "ZSEM Tech",
-          "url": "https://zsem-egzamin.online/",
-          "logo": "https://zsem-egzamin.online/zsemtech_profile.ico",
-          "sameAs": [
-            "https://zsem-egzamin.online"
-          ]
-        }
-      ]
-    }
-    </script>
+    <meta property="og:locale" content="pl_PL">
+    <meta name="twitter:title" content="ZSEM Tech – przygotuj się do egzaminów IT">
+    <meta name="twitter:description" content="Ponad 5000 pytań, natychmiastowe wyjaśnienia i narzędzia do śledzenia postępów. Darmowe dla każdego ucznia.">
+    <link rel="canonical" href="https://zsem-egzamin.online/">
+    <link rel="preload" as="image" href="assets/images/landing/hero-1152.webp" media="(min-width: 721px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/images/landing/hero-768.webp" media="(max-width: 720px)" fetchpriority="high">
+    <script>document.documentElement.classList.add("js");</script>
 ';
 include 'includes/header.php';
 ?>
-<main class="landing-page" id="main-content">
-    <!-- HERO SECTION -->
-    <section class="landing-hero" aria-label="Sekcja powitalna">
-        <div class="hero-glow-orb-1" aria-hidden="true"></div>
-        <div class="hero-glow-orb-2" aria-hidden="true"></div>
-        <div class="hero-glow-orb-3" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main-content">Przejdź do treści</a>
+<a class="back-to-top" href="#top" aria-label="Wróć na górę">↑</a>
 
-        <!-- Glassmorphic Navbar -->
-        <header class="landing-nav-wrapper">
-            <nav class="landing-nav" aria-label="Główna nawigacja">
-                <a href="landing.php" class="landing-brand" aria-label="Strona główna ZSEM Tech">
-                    <img src="zsemtech_profile.ico" alt="Logo ZSEM Tech" width="38" height="38" loading="lazy" decoding="async">
-                    <span class="brand-text">ZSEM <span class="brand-accent">Tech</span></span>
-                </a>
+<header>
+    <div class="wrap nav">
+        <a class="brand" href="#top" aria-label="ZSEM Tech – na górę">
+            <span class="brand-logo" role="img" aria-label="ZSEM Tech"></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        <nav class="nav-links" id="menu" aria-label="Nawigacja główna">
+            <a href="#qualifications">Kwalifikacje</a>
+            <a href="#features">Jak się uczyć</a>
+            <a href="#start">Konta</a>
+            <a href="#team">Zespół</a>
+            <a href="#faq">FAQ</a>
+            <?php if ($loggedIn): ?>
+            <a class="btn" href="index.php">Mój panel</a>
+            <?php else: ?>
+            <a class="btn" href="auth/login.php">Zaloguj się</a>
+            <?php endif; ?>
+        </nav>
+    </div>
+</header>
 
-                <div class="landing-nav-links">
-                    <a href="categories.php" class="nav-link-item"><i class="bi bi-folder2-open"></i> Kwalifikacje</a>
-                    <a href="practice.php" class="nav-link-item"><i class="bi bi-bullseye"></i> Praktyka</a>
-                    <a href="flashcards.php" class="nav-link-item"><i class="bi bi-card-text"></i> Fiszki</a>
-                    <a href="dictionary.php" class="nav-link-item"><i class="bi bi-book"></i> Słownik IT</a>
-                    <a href="exam/join.php" class="nav-link-item highlight"><i class="bi bi-qr-code-scan"></i> Kod sprawdzianu</a>
+<main id="main-content">
+    <section class="hero" id="top">
+        <div class="wrap hero-grid">
+            <div>
+                <h1 class="rise" data-d="0ms">Przygotuj się do<br><em>egzaminów IT.</em></h1>
+                <p class="lede rise" data-d="120ms">Ćwicz kwalifikacje informatyczne na tysiącach pytań, czytaj wyjaśnienia od razu i śledź swoje postępy. <em>Darmowe dla każdego ucznia.</em></p>
+                <div class="actions rise" data-d="220ms">
+                    <a class="btn" href="#qualifications">Przeglądaj kwalifikacje</a>
+                    <?php if ($loggedIn): ?>
+                    <a class="text-link" href="index.php">Przejdź do panelu</a>
+                    <?php else: ?>
+                    <a class="text-link" href="exam/join.php">Dołącz do sprawdzianu</a>
+                    <?php endif; ?>
                 </div>
+            </div>
+        </div>
+    </section>
 
-                <div class="landing-nav-actions">
-                    <a href="auth/login.php" class="btn btn-ghost-light"><i class="bi bi-box-arrow-in-right"></i> Zaloguj się</a>
-                    <a href="auth/register.php" class="btn btn-solid-light"><i class="bi bi-person-plus-fill"></i> Załóż konto</a>
+    <section id="qualifications">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <h2>Poznaj <em>kwalifikacje</em></h2>
+                <p>Ponad 5 000 pytań ćwiczeniowych. Wybierz kwalifikację i zacznij powtarzać.</p>
+            </div>
+            <div class="qual-grid reveal">
+                <article class="qual-card">
+                    <p class="qual-code">INF.02</p>
+                    <h3>Systemy i sieci komputerowe</h3>
+                    <p>Podzespoły komputerów, systemy operacyjne, administracja sieciami, diagnostyka i konfiguracja urządzeń.</p>
+                    <p class="topics">Linux, Windows Server, sieci, IPv4 / IPv6</p>
+                    <a class="text-link" href="categories.php?code=INF.02">Ćwicz INF.02 <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="qual-card">
+                    <p class="qual-code">INF.03</p>
+                    <h3>Tworzenie stron i baz danych</h3>
+                    <p>Tworzenie stron internetowych, HTML, CSS, JavaScript, PHP, SQL, projektowanie baz danych i bezpieczeństwo.</p>
+                    <p class="topics">JavaScript, PHP i MySQL, HTML / CSS, bazy danych</p>
+                    <a class="text-link" href="categories.php?code=INF.03">Ćwicz INF.03 <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="qual-card">
+                    <p class="qual-code">INF.04</p>
+                    <h3>Programowanie aplikacji</h3>
+                    <p>Programowanie obiektowe, algorytmy, struktury danych, tworzenie aplikacji desktopowych i mobilnych oraz testowanie.</p>
+                    <p class="topics">C++ / C#, Java / Python, OOP, testowanie</p>
+                    <a class="text-link" href="categories.php?code=INF.04">Ćwicz INF.04 <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="qual-card">
+                    <p class="qual-code">INF.07</p>
+                    <h3>Teleinformatyka</h3>
+                    <p>Instalacja i konserwacja szerokopasmowych sieci dostępowych, urządzenia transmisyjne, okablowanie strukturalne i centrale abonenckie.</p>
+                    <p class="topics">Światłowody, sieci dostępowe, VoIP, pomiary</p>
+                    <a class="text-link" href="categories.php?code=INF.07">Ćwicz INF.07 <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="qual-card">
+                    <p class="qual-code">INF.08</p>
+                    <h3>Cyberbezpieczeństwo</h3>
+                    <p>Ochrona systemów, audyty bezpieczeństwa, zapory sieciowe, bezpieczeństwo chmury i monitorowanie zdarzeń.</p>
+                    <p class="topics">Bezpieczeństwo, firewalle, SIEM, szyfrowanie</p>
+                    <a class="text-link" href="categories.php?code=INF.08">Ćwicz INF.08 <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+            <div class="archive reveal">
+                <div>
+                    <h3>Poprzednie kwalifikacje</h3>
+                    <p>Archiwum pytań EE.08 i EE.09: montaż i eksploatacja komputerów, programowanie aplikacji oraz bazy danych.</p>
                 </div>
+                <a class="text-link" href="categories.php?code=EE.08">Otwórz archiwum <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+    </section>
 
-                <!-- Mobile Menu Toggle Button -->
-                <button type="button" class="landing-nav-toggle" id="landingNavToggle" aria-label="Otwórz menu nawigacji" aria-expanded="false" aria-controls="landingMobileMenu">
-                    <span class="toggle-icon-bar"></span>
-                    <span class="toggle-icon-bar"></span>
-                    <span class="toggle-icon-bar"></span>
-                </button>
-            </nav>
+    <section class="features tint tint-sand" id="features">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <h2>Sposoby <em>nauki</em></h2>
+                <p>Sześć narzędzi do ćwiczeń, zapamiętywania, rywalizacji i pracy w klasie.</p>
+            </div>
+            <div class="feature-list">
+                <article class="feature reveal" data-d="0ms">
+                    <h3>Praktyka</h3>
+                    <p>Odpowiadaj na pytania i od razu widzisz wyjaśnienia. Wracaj do błędnych odpowiedzi i trudnych tematów.</p>
+                    <a class="text-link" href="practice.php">Ćwicz <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="feature reveal" data-d="60ms">
+                    <h3>Fiszki i słownik</h3>
+                    <p>Powtarzaj pojęcia techniczne, porty sieciowe, kody HTTP, polecenia Linuxa i składnię SQL.</p>
+                    <a class="text-link" href="flashcards.php">Fiszki <span aria-hidden="true">→</span></a>
+                    <a class="text-link" href="dictionary.php">Słownik IT <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="feature reveal" data-d="0ms">
+                    <h3>Pojedynki 1 na 1</h3>
+                    <p>Zaproś innego ucznia do quizu na czas. Odpowiadacie na te same pytania, porównujecie wyniki i zdobywacie XP.</p>
+                    <a class="text-link" href="duels/lobby.php">Zacznij pojedynek <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="feature reveal" data-d="60ms">
+                    <h3>Sprawdziany klasowe</h3>
+                    <p>Dołącz do sprawdzianu kodem PIN od nauczyciela. Wyniki są liczone automatycznie, a nauczyciel widzi podgląd na żywo.</p>
+                    <a class="text-link" href="exam/join.php">Dołącz do sprawdzianu <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="feature reveal" data-d="0ms">
+                    <h3>Dla nauczycieli</h3>
+                    <p>Twórz sprawdziany klasowe, śledź odpowiedzi uczniów i generuj arkusze egzaminacyjne do druku z kluczem odpowiedzi.</p>
+                    <a class="text-link" href="auth/register.php">Konto nauczyciela <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="feature reveal" data-d="60ms">
+                    <h3>Moduły nauki</h3>
+                    <p>Przechodź lekcje po kolei, a postępy zapisują się po ukończeniu każdego tematu.</p>
+                    <a class="text-link" href="courses.php">Kursy i moduły <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+        </div>
+    </section>
 
-            <!-- Mobile Navigation Drawer / Dropdown -->
-            <div class="landing-mobile-menu" id="landingMobileMenu" aria-hidden="true">
-                <div class="mobile-menu-links">
-                    <a href="categories.php" class="mobile-nav-link"><i class="bi bi-folder2-open"></i> <span>Kwalifikacje CKE</span></a>
-                    <a href="practice.php" class="mobile-nav-link"><i class="bi bi-bullseye"></i> <span>Inteligentna Praktyka</span></a>
-                    <a href="test.php" class="mobile-nav-link"><i class="bi bi-ui-checks"></i> <span>Symulator Egzaminu</span></a>
-                    <a href="flashcards.php" class="mobile-nav-link"><i class="bi bi-card-text"></i> <span>Fiszki IT</span></a>
-                    <a href="dictionary.php" class="mobile-nav-link"><i class="bi bi-book"></i> <span>Słownik Pojęć</span></a>
-                    <a href="courses.php" class="mobile-nav-link"><i class="bi bi-award"></i> <span>Kursy i Certyfikaty</span></a>
-                    <a href="exam/join.php" class="mobile-nav-link highlight"><i class="bi bi-qr-code-scan"></i> <span>Dołącz do sprawdzianu</span></a>
-                </div>
-                <div class="mobile-menu-divider"></div>
-                <div class="mobile-menu-actions">
-                    <a href="auth/login.php" class="btn btn-ghost-light w-100 mb-2"><i class="bi bi-box-arrow-in-right"></i> Zaloguj się</a>
-                    <a href="auth/register.php" class="btn btn-solid-light w-100 mb-2"><i class="bi bi-person-plus-fill"></i> Załóż darmowe konto</a>
-                    <form method="POST" action="actions/start_guest.php" class="m-0 w-100">
+    <section id="start">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <h2>Korzystaj <em>bez konta.</em></h2>
+                <p>Zacznij ćwiczyć od razu albo załóż konto, aby zapisywać wyniki.</p>
+            </div>
+            <div class="access-grid">
+                <article class="access-card guest reveal" data-d="0ms">
+                    <h3>Gość</h3>
+                    <div class="price"><strong>Za darmo</strong><span>Bez rejestracji</span></div>
+                    <ul>
+                        <li>Dostęp do pytań kwalifikacji</li>
+                        <li>Dołączanie do sprawdzianów</li>
+                        <li>Postępy nie są zapisywane</li>
+                    </ul>
+                    <?php if ($loggedIn): ?>
+                    <a class="tile-btn" href="index.php">Otwórz panel</a>
+                    <?php else: ?>
+                    <form method="POST" action="actions/start_guest.php" class="m-0">
                         <?php echo csrfTokenField('guest_start'); ?>
                         <input type="hidden" name="target" value="test">
-                        <button type="submit" class="btn btn-outline-hero w-100">
-                            <i class="bi bi-incognito"></i> Wypróbuj jako gość
-                        </button>
+                        <button type="submit" class="tile-btn">Zacznij jako gość</button>
                     </form>
-                </div>
-            </div>
-        </header>
-
-        <!-- Hero Content Grid -->
-        <div class="landing-hero-grid">
-            <div class="landing-copy">
-                <div class="hero-badge-tag">
-                    <span class="badge-dot"></span>
-                    <span>OFICJALNA PLATFORMA NAUKOWA • ZSEM NOWY SĄCZ</span>
-                </div>
-                
-                <h1 class="hero-title">
-                    Platforma egzaminacyjna technika informatyka i programisty ZSEM
-                </h1>
-                
-                <p class="hero-desc">
-                    Kompleksowe przygotowanie do państwowych egzaminów zawodowych CKE. Testy kwalifikacyjne, sprawdziany szkolne z kodem PIN oraz szczegółowa analiza postępów.
-                </p>
-                
-                <div class="landing-actions">
-                    <a href="categories.php" class="btn btn-primary-hero">
-                        <i class="bi bi-ui-checks-grid"></i> Wybierz egzamin
-                    </a>
-                    <a href="auth/login.php" class="btn btn-outline-hero">
-                        <i class="bi bi-box-arrow-in-right"></i> Zaloguj się
-                    </a>
-                </div>
-                
-                <div class="landing-trust-tags">
-                    <span class="trust-item"><i class="bi bi-patch-check-fill text-cyan"></i> Oficjalne arkusze CKE</span>
-                    <span class="trust-item"><i class="bi bi-check-circle-fill text-emerald"></i> Natychmiastowe sprawdzanie</span>
-                    <span class="trust-item"><i class="bi bi-shield-lock-fill text-purple"></i> Sprawdziany klasowe z PIN</span>
-                    <span class="trust-item"><i class="bi bi-graph-up-arrow text-amber"></i> Statystyki i postępy</span>
-                </div>
-            </div>
-
-            <!-- Interactive Stage Simulator Preview -->
-            <div class="landing-stage" aria-label="Interaktywny symulator pytań egzaminacyjnych">
-                <div class="stage-header">
-                    <div class="mac-dots" aria-hidden="true">
-                        <span class="dot-red"></span>
-                        <span class="dot-yellow"></span>
-                        <span class="dot-green"></span>
-                    </div>
-                    
-                    <div class="stage-tabs" role="tablist" aria-label="Kwalifikacje pytań podglądu">
-                        <button type="button" class="stage-tab-btn active" data-cat="inf03" role="tab" aria-selected="true">INF.03</button>
-                        <button type="button" class="stage-tab-btn" data-cat="inf02" role="tab" aria-selected="false">INF.02</button>
-                        <button type="button" class="stage-tab-btn" data-cat="inf04" role="tab" aria-selected="false">INF.04</button>
-                        <button type="button" class="stage-tab-btn" data-cat="ee09" role="tab" aria-selected="false">EE.09</button>
-                    </div>
-
-                    <div class="stage-status-tag">
-                        <i class="bi bi-lightning-charge-fill"></i>
-                        <span class="stage-category-label">INF.03 / Bazy danych</span>
-                    </div>
-                </div>
-
-                <div class="stage-question">
-                    <div class="stage-meter" aria-hidden="true"><span style="width: 75%"></span></div>
-                    <div class="stage-q-number">Pytanie pokazowe • Wybierz poprawną odpowiedź:</div>
-                    <h2 class="stage-q-title">Jaką rolę pełni klucz obcy (FOREIGN KEY) w relacyjnej bazie danych?</h2>
-                    
-                    <div class="stage-options" role="group" aria-label="Opcje odpowiedzi">
-                        <button type="button" class="stage-option-btn" data-opt="0">
-                            <span class="opt-letter">A</span>
-                            <span class="opt-text">Szyfruje wybrane kolumny w tabeli</span>
-                        </button>
-                        <button type="button" class="stage-option-btn is-target-correct" data-opt="1">
-                            <span class="opt-letter">B</span>
-                            <span class="opt-text">Łączy tabele i wymusza integralność referencyjną</span>
-                        </button>
-                        <button type="button" class="stage-option-btn" data-opt="2">
-                            <span class="opt-letter">C</span>
-                            <span class="opt-text">Automatycznie usuwa zduplikowane rekordy</span>
-                        </button>
-                        <button type="button" class="stage-option-btn" data-opt="3">
-                            <span class="opt-letter">D</span>
-                            <span class="opt-text">Zmienia dynamicznie typ danych w zapytaniu</span>
-                        </button>
-                    </div>
-
-                    <div class="stage-feedback" role="status" aria-live="polite"></div>
-                </div>
-
-                <!-- Instant Access Code Join Box -->
-                <form method="POST" action="actions/start_guest.php" class="stage-code-form">
-                    <?php echo csrfTokenField('guest_start'); ?>
-                    <input type="hidden" name="target" value="exam">
-                    <div class="stage-code-label">
-                        <i class="bi bi-key-fill text-warning"></i>
-                        <span>Masz kod od nauczyciela? <strong>Dołącz do sprawdzianu:</strong></span>
-                    </div>
-                    <div class="stage-code-input-group">
-                        <input id="landingAccessCode" name="access_code" inputmode="latin" maxlength="12" placeholder="Wpisz PIN (np. ZS8K92)" autocomplete="off" spellcheck="false">
-                        <button type="submit" class="btn-join-pin" aria-label="Wejdź do sprawdzianu">
-                            <span>Dołącz</span>
-                            <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- STATS COUNTER BANNER -->
-    <section class="landing-stats-banner" aria-label="Statystyki platformy">
-        <div class="stats-grid">
-            <div class="stat-item reveal-on-scroll">
-                <div class="stat-number">5 000+</div>
-                <div class="stat-label">Pytań Egzaminacyjnych CKE</div>
-                <div class="stat-sub">Z oficjalnymi arkuszami i kluczami</div>
-            </div>
-            <div class="stat-item reveal-on-scroll">
-                <div class="stat-number">4+</div>
-                <div class="stat-label">Kwalifikacje Zawodowe</div>
-                <div class="stat-sub">INF.02, INF.03, INF.04, EE.08/09</div>
-            </div>
-            <div class="stat-item reveal-on-scroll">
-                <div class="stat-number">100%</div>
-                <div class="stat-label">Nowa Podstawa Programowa</div>
-                <div class="stat-sub">Aktualizacja pytań na rok 2026</div>
-            </div>
-            <div class="stat-item reveal-on-scroll">
-                <div class="stat-number">0 zł</div>
-                <div class="stat-label">Bezpłatny Dostęp dla Wszystkich</div>
-                <div class="stat-sub">Stworzone przez uczniów dla uczniów</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- QUALIFICATIONS SHOWCASE SECTION -->
-    <section class="landing-qualifications-section" id="kwalifikacje" aria-label="Kwalifikacje CKE">
-        <div class="landing-container">
-            <div class="section-header reveal-on-scroll">
-                <div class="section-badge"><i class="bi bi-journal-code"></i> Kwalifikacje CKE</div>
-                <h2 class="section-title">Wybierz swoją specjalizację techniczną</h2>
-                <p class="section-desc">Pytania podzielone na logiczne kategorie i moduły. Trenuj całe arkusze lub pojedyncze zagadnienia, które sprawiają Ci trudność.</p>
-            </div>
-
-            <div class="qualifications-grid">
-                <!-- INF.02 -->
-                <article class="qual-card reveal-on-scroll">
-                    <div class="qual-card-glow"></div>
-                    <div class="qual-header">
-                        <div class="qual-icon qual-icon-blue"><i class="bi bi-router"></i></div>
-                        <span class="qual-tag">Sprzęt &amp; Sieci</span>
-                    </div>
-                    <h3 class="qual-title">INF.02</h3>
-                    <div class="qual-full-name">Administracja systemami operacyjnymi i sieciami komputerowymi</div>
-                    <p class="qual-desc">Montaż i konfiguracja komputerów, diagnostyka usterek, konfiguracja switchy/routerów Cisco, Windows Server, Linux, adresacja IPv4/IPv6 i bezpieczeństwo sieciowe.</p>
-                    <div class="qual-skills">
-                        <span>Linux</span>
-                        <span>Windows Server</span>
-                        <span>Routing &amp; VLAN</span>
-                        <span>IPv4 / IPv6</span>
-                    </div>
-                    <div class="qual-footer">
-                        <span class="qual-count"><i class="bi bi-database-check me-1"></i> Baza pytań CKE</span>
-                        <a href="categories.php?code=INF.02" class="qual-link">Ćwicz kwalifikację <i class="bi bi-arrow-right"></i></a>
-                    </div>
+                    <?php endif; ?>
                 </article>
-
-                <!-- INF.03 -->
-                <article class="qual-card reveal-on-scroll">
-                    <div class="qual-card-glow"></div>
-                    <div class="qual-header">
-                        <div class="qual-icon qual-icon-indigo"><i class="bi bi-code-slash"></i></div>
-                        <span class="qual-tag">Web &amp; Bazy</span>
-                    </div>
-                    <h3 class="qual-title">INF.03</h3>
-                    <div class="qual-full-name">Tworzenie i administrowanie stronami i bazami danych</div>
-                    <p class="qual-desc">Programowanie frontend i backend, relacyjne bazy danych SQL (MySQL/MariaDB), HTML5/CSS3, JavaScript, PHP, systemy CMS oraz bezpieczeństwo aplikacji webowych.</p>
-                    <div class="qual-skills">
-                        <span>JavaScript</span>
-                        <span>PHP &amp; MySQL</span>
-                        <span>HTML5 / CSS3</span>
-                        <span>Projektowanie UI</span>
-                    </div>
-                    <div class="qual-footer">
-                        <span class="qual-count"><i class="bi bi-database-check me-1"></i> Baza pytań CKE</span>
-                        <a href="categories.php?code=INF.03" class="qual-link">Ćwicz kwalifikację <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- INF.04 -->
-                <article class="qual-card reveal-on-scroll">
-                    <div class="qual-card-glow"></div>
-                    <div class="qual-header">
-                        <div class="qual-icon qual-icon-purple"><i class="bi bi-cpu"></i></div>
-                        <span class="qual-tag">Aplikacje Desktop &amp; Mobile</span>
-                    </div>
-                    <h3 class="qual-title">INF.04</h3>
-                    <div class="qual-full-name">Projektowanie, programowanie i testowanie aplikacji</div>
-                    <p class="qual-desc">Programowanie obiektowe w językach C++, Java, C# i Python, algorytmy i struktury danych, testy jednostkowe, wzorce projektowe i aplikacje mobilne.</p>
-                    <div class="qual-skills">
-                        <span>C++ / C#</span>
-                        <span>Java &amp; Python</span>
-                        <span>OOP &amp; Algorytmy</span>
-                        <span>Unit Testy</span>
-                    </div>
-                    <div class="qual-footer">
-                        <span class="qual-count"><i class="bi bi-database-check me-1"></i> Baza pytań CKE</span>
-                        <a href="categories.php?code=INF.04" class="qual-link">Ćwicz kwalifikację <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- INF.07 -->
-                <article class="qual-card reveal-on-scroll">
-                    <div class="qual-card-glow"></div>
-                    <div class="qual-header">
-                        <div class="qual-icon qual-icon-emerald"><i class="bi bi-hdd-network"></i></div>
-                        <span class="qual-tag">Teleinformatyka</span>
-                    </div>
-                    <h3 class="qual-title">INF.07</h3>
-                    <div class="qual-full-name">Montaż i eksploatacja systemów teleinformatycznych</div>
-                    <p class="qual-desc">Instalacja i konserwacja szerokopasmowych sieci dostępowych, urządzeń transmisyjnych, okablowania strukturalnego oraz central abonenckich.</p>
-                    <div class="qual-skills">
-                        <span>Światłowody</span>
-                        <span>Sieci dostępowe</span>
-                        <span>VoIP</span>
-                        <span>Pomiary</span>
-                    </div>
-                    <div class="qual-footer">
-                        <span class="qual-count"><i class="bi bi-database-check me-1"></i> Baza pytań CKE</span>
-                        <a href="categories.php?code=INF.07" class="qual-link">Ćwicz kwalifikację <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- INF.08 -->
-                <article class="qual-card reveal-on-scroll">
-                    <div class="qual-card-glow"></div>
-                    <div class="qual-header">
-                        <div class="qual-icon qual-icon-amber"><i class="bi bi-shield-lock"></i></div>
-                        <span class="qual-tag">Cyberbezpieczeństwo</span>
-                    </div>
-                    <h3 class="qual-title">INF.08</h3>
-                    <div class="qual-full-name">Eksploatacja i ochrona zintegrowanych systemów</div>
-                    <p class="qual-desc">Audyt bezpieczeństwa, ochrona danych w chmurze, konfiguracja zapor sieciowych UTM, monitorowanie zdarzeń SIEM i ochrona systemów.</p>
-                    <div class="qual-skills">
-                        <span>Cybersec</span>
-                        <span>Zapory UTM</span>
-                        <span>SIEM &amp; Audyt</span>
-                        <span>Szyfrowanie</span>
-                    </div>
-                    <div class="qual-footer">
-                        <span class="qual-count"><i class="bi bi-database-check me-1"></i> Baza pytań CKE</span>
-                        <a href="categories.php?code=INF.08" class="qual-link">Ćwicz kwalifikację <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- EE.08 / EE.09 -->
-                <article class="qual-card reveal-on-scroll">
-                    <div class="qual-card-glow"></div>
-                    <div class="qual-header">
-                        <div class="qual-icon qual-icon-emerald"><i class="bi bi-archive"></i></div>
-                        <span class="qual-tag">Poprzednia Podstawa</span>
-                    </div>
-                    <h3 class="qual-title">EE.08 / EE.09</h3>
-                    <div class="qual-full-name">Montaż i programowanie systemów komputerowych</div>
-                    <p class="qual-desc">Kompletne archiwum pytań CKE z kwalifikacji EE.08 (montaż i eksploatacja) oraz EE.09 (programowanie aplikacji i bazy danych). Doskonałe źródło dodatkowych powtórek.</p>
-                    <div class="qual-skills">
-                        <span>Archiwum CKE</span>
-                        <span>Teleinformatyka</span>
-                        <span>Serwery</span>
-                        <span>Podstawy baz</span>
-                    </div>
-                    <div class="qual-footer">
-                        <span class="qual-count"><i class="bi bi-database-check me-1"></i> Baza pytań CKE</span>
-                        <a href="categories.php?code=EE.08" class="qual-link">Ćwicz kwalifikację <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- BENTO GRID FEATURES SECTION -->
-    <section class="landing-bento-section" id="funkcje" aria-label="Możliwości platformy">
-        <div class="landing-container">
-            <div class="section-header reveal-on-scroll">
-                <div class="section-badge"><i class="bi bi-stars"></i> Funkcjonalności 2.0</div>
-                <h2 class="section-title">Wszystko, czego potrzebujesz do nauki</h2>
-                <p class="section-desc">Nowoczesny zestaw narzędzi edukacyjnych stworzony specjalnie dla uczniów technikum i nauczycieli informatyki.</p>
-            </div>
-
-            <div class="bento-grid">
-                <!-- Bento 1: Pojedynki 1v1 (Large) -->
-                <article class="bento-card bento-large bento-duels reveal-on-scroll">
-                    <div class="bento-glow"></div>
-                    <div class="bento-content">
-                        <div class="bento-icon"><i class="bi bi-swords"></i></div>
-                        <span class="bento-badge">Tryb Multiplayer</span>
-                        <h3 class="bento-title">Pojedynki 1v1 na Żywo w Czasie Rzeczywistym</h3>
-                        <p class="bento-desc">Wyzwij kolegę z ławki na pojedynek wiedzy informatycznej! Odpowiadajcie na te same pytania pod presją czasu, zdobywajcie punkty doświadczenia XP i awansujcie w szkolnym rankingu ZSEM.</p>
-                        <div class="bento-tags">
-                            <span><i class="bi bi-stopwatch"></i> Rundy na czas</span>
-                            <span><i class="bi bi-trophy"></i> Rangi XP</span>
-                            <span><i class="bi bi-people"></i> Zaproś znajomego</span>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Bento 2: Inteligentna Praktyka -->
-                <article class="bento-card reveal-on-scroll">
-                    <div class="bento-glow"></div>
-                    <div class="bento-content">
-                        <div class="bento-icon"><i class="bi bi-bullseye"></i></div>
-                        <span class="bento-badge">Tryb Nauki</span>
-                        <h3 class="bento-title">Inteligentny Symulator Praktyki</h3>
-                        <p class="bento-desc">Pytania z natychmiastowym wyjaśnieniem dlaczego dana odpowiedź jest poprawna. System zapamiętuje Twoje błędy i powtarza je do pełnego opanowania.</p>
-                    </div>
-                </article>
-
-                <!-- Bento 3: Fiszki & Słownik IT -->
-                <article class="bento-card reveal-on-scroll">
-                    <div class="bento-glow"></div>
-                    <div class="bento-content">
-                        <div class="bento-icon"><i class="bi bi-card-text"></i></div>
-                        <span class="bento-badge">Powtórka</span>
-                        <h3 class="bento-title">Interaktywne Fiszki i Słownik</h3>
-                        <p class="bento-desc">Szybkie powtórki definicji, kodów odpowiedzi HTTP, portów sieciowych, poleceń Linuxa oraz komend SQL przed każdą lekcją lub sprawdzianem.</p>
-                    </div>
-                </article>
-
-                <!-- Bento 4: Sprawdziany szkolne z kodem PIN -->
-                <article class="bento-card reveal-on-scroll">
-                    <div class="bento-glow"></div>
-                    <div class="bento-content">
-                        <div class="bento-icon"><i class="bi bi-shield-check"></i></div>
-                        <span class="bento-badge">Dla Klasy</span>
-                        <h3 class="bento-title">Sprawdziany Online z Anty-Cheat</h3>
-                        <p class="bento-desc">Dołączaj do sprawdzianów organizowanych przez nauczyciela za pomocą 6-znakowego kodu PIN. Wbudowany moduł wykrywania utraty focusu i automatyczne podliczanie ocen.</p>
-                    </div>
-                </article>
-
-                <!-- Bento 5: Generator PDF dla nauczycieli -->
-                <article class="bento-card reveal-on-scroll">
-                    <div class="bento-glow"></div>
-                    <div class="bento-content">
-                        <div class="bento-icon"><i class="bi bi-file-earmark-pdf"></i></div>
-                        <span class="bento-badge">Dla Nauczycieli</span>
-                        <h3 class="bento-title">Generator Sprawdzianów PDF</h3>
-                        <p class="bento-desc">Narzędzie umożliwiające wygenerowanie w kilka sekund gotowych do druku arkuszy sprawdzianu Grupa A i B wraz z kluczem odpowiedzi dla nauczyciela.</p>
-                    </div>
-                </article>
-
-                <!-- Bento 6: Kursy i Certyfikaty (Large) -->
-                <article class="bento-card bento-large bento-courses reveal-on-scroll">
-                    <div class="bento-glow"></div>
-                    <div class="bento-content">
-                        <div class="bento-icon"><i class="bi bi-award-fill"></i></div>
-                        <span class="bento-badge">Rozwój Kariery</span>
-                        <h3 class="bento-title">Interaktywne Kursy z Cyfrowym Certyfikatem</h3>
-                        <p class="bento-desc">Przechodź ustrukturyzowane lekcje przygotowane przez społeczność ZSEM. Po ukończeniu każdego kursu generuj imienny certyfikat z unikalnym numerem weryfikacyjnym do swojego CV lub LinkedIn.</p>
-                        <div class="bento-tags">
-                            <span><i class="bi bi-patch-check"></i> Weryfikacja online</span>
-                            <span><i class="bi bi-file-earmark-code"></i> Praktyczne przykłady</span>
-                            <span><i class="bi bi-share"></i> Eksport do PDF</span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- ROLES & MODES COMPARISON -->
-    <section class="landing-band" id="tryby" aria-label="Porównanie trybów pracy">
-        <div class="landing-container">
-            <div class="band-intro reveal-on-scroll">
-                <div class="section-badge"><i class="bi bi-people-fill"></i> Dostępność dla każdego</div>
-                <h2 class="band-title">Graj jako gość lub załóż konto z pełnym progresem</h2>
-                <p class="band-desc">ZSEM Tech został zaprojektowany tak, aby każdy mógł zacząć naukę od ręki bez żadnych barier.</p>
-            </div>
-
-            <div class="landing-mode-grid">
-                <!-- Gość -->
-                <article class="mode-card reveal-on-scroll">
-                    <div class="mode-icon mode-icon-green"><i class="bi bi-incognito"></i></div>
-                    <div class="mode-body">
-                        <div class="mode-header">
-                            <h3 class="mode-title">Tryb Gościa</h3>
-                            <span class="mode-chip">Bez rejestracji</span>
-                        </div>
-                        <p class="mode-text">Błyskawiczny start w 3 sekundy. Idealny gdy chcesz szybko rozwiązać jeden test na szkolnym komputerze lub wejść na sprawdzian kodem PIN.</p>
-                        <ul class="mode-features">
-                            <li><i class="bi bi-check2 text-success"></i> Rozwiązywanie wszystkich testów CKE</li>
-                            <li><i class="bi bi-check2 text-success"></i> Dołączanie do sprawdzianów PIN</li>
-                            <li><i class="bi bi-x text-muted"></i> Brak zapisu historii po zamknięciu karty</li>
-                        </ul>
-                    </div>
-                </article>
-
-                <!-- Uczeń -->
-                <article class="mode-card featured reveal-on-scroll">
-                    <div class="featured-ribbon">Rekomendowane</div>
-                    <div class="mode-icon mode-icon-indigo"><i class="bi bi-mortarboard-fill"></i></div>
-                    <div class="mode-body">
-                        <div class="mode-header">
-                            <h3 class="mode-title">Konto Ucznia</h3>
-                            <span class="mode-chip chip-primary">100% Darmowe</span>
-                        </div>
-                        <p class="mode-text">Pełna analityka Twoich postępów, statystyki opanowania pytań (% Mastery), historia wyników, odznaki, pojedynki 1v1 i certyfikaty.</p>
-                        <ul class="mode-features">
-                            <li><i class="bi bi-check2 text-success"></i> Zapis historii, błędów i statystyk</li>
-                            <li><i class="bi bi-check2 text-success"></i> Grywalizacja, rangi XP i pojedynki 1v1</li>
-                            <li><i class="bi bi-check2 text-success"></i> Misje codzienne i certyfikaty kursów</li>
-                        </ul>
-                    </div>
-                </article>
-
-                <!-- Nauczyciel -->
-                <article class="mode-card reveal-on-scroll">
-                    <div class="mode-icon mode-icon-purple"><i class="bi bi-person-video3"></i></div>
-                    <div class="mode-body">
-                        <div class="mode-header">
-                            <h3 class="mode-title">Panel Nauczyciela</h3>
-                            <span class="mode-chip chip-purple">Dla Szkół</span>
-                        </div>
-                        <p class="mode-text">Kompletne narzędzie do prowadzenia sprawdzianów i kartkówek w pracowni komputerowej z podglądem na żywo i automatyczną oceną.</p>
-                        <ul class="mode-features">
-                            <li><i class="bi bi-check2 text-success"></i> Tworzenie sesji sprawdzianu z PIN</li>
-                            <li><i class="bi bi-check2 text-success"></i> Monitorowanie klasy w czasie rzeczywistym</li>
-                            <li><i class="bi bi-check2 text-success"></i> Generator arkuszy PDF A/B do druku</li>
-                        </ul>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- STEP BY STEP PROCESS -->
-    <section class="landing-product" id="kroki" aria-label="Jak to działa">
-        <div class="landing-container">
-            <div class="product-layout">
-                <div class="product-copy reveal-on-scroll">
-                    <div class="section-badge"><i class="bi bi-signpost-2-fill"></i> Prosty schemat</div>
-                    <h2>Jak zdać egzamin zawodowy krok po kroku?</h2>
-                    <p>Skuteczna metoda oparta na systematycznych powtórkach, analityce błędów i praktycznych pytaniach CKE.</p>
-                    
-                    <div class="product-cta mt-4">
-                        <a href="auth/register.php" class="btn btn-primary-hero"><i class="bi bi-play-fill"></i> Zacznij naukę teraz</a>
-                    </div>
-                </div>
-
-                <div class="product-rail">
-                    <article class="step-card reveal-on-scroll">
-                        <div class="step-number">01</div>
-                        <div class="step-body">
-                            <h3 class="step-title">Wybierz kwalifikację lub wpisz kod PIN</h3>
-                            <p class="step-desc">Wybierz INF.02, INF.03, INF.04 lub EE.08/09. Jeśli nauczyciel rozpoczął sprawdzian w klasie, wpisz kod na stronie głównej.</p>
-                        </div>
-                    </article>
-
-                    <article class="step-card reveal-on-scroll">
-                        <div class="step-number">02</div>
-                        <div class="step-body">
-                            <h3 class="step-title">Rozwiązuj pytania w symulatorze</h3>
-                            <p class="step-desc">Pracuj w czytelnym interfejsie wzorowanym na oficjalnym egzaminie CKE lub trenuj w trybie praktyki z natychmiastowym feedbackiem.</p>
-                        </div>
-                    </article>
-
-                    <article class="step-card reveal-on-scroll">
-                        <div class="step-number">03</div>
-                        <div class="step-body">
-                            <h3 class="step-title">Poznaj szczegółowe wyjaśnienie</h3>
-                            <p class="step-desc">Nie tylko dowiesz się, która odpowiedź jest prawidłowa, ale zrozumiesz <em>dlaczego</em>. Ucz się na błędach bez zgadywania.</p>
-                        </div>
-                    </article>
-
-                    <article class="step-card reveal-on-scroll">
-                        <div class="step-number">04</div>
-                        <div class="step-body">
-                            <h3 class="step-title">Śledź postępy i zdobywaj certyfikaty</h3>
-                            <p class="step-desc">Konto automatycznie zapisuje historię, wylicza Twój wskaźnik zdawalności i wskazuje działy, które warto powtórzyć.</p>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FAQ SECTION -->
-    <section class="landing-faq-section" id="faq" aria-label="Często zadawane pytania">
-        <div class="landing-container">
-            <div class="section-header reveal-on-scroll">
-                <div class="section-badge"><i class="bi bi-question-circle-fill"></i> Pomoc &amp; FAQ</div>
-                <h2 class="section-title">Najczęściej zadawane pytania</h2>
-                <p class="section-desc">Wszystko, co musisz wiedzieć o działaniu platformy ZSEM Tech.</p>
-            </div>
-
-            <div class="faq-accordion">
-                <details class="faq-item reveal-on-scroll">
-                    <summary class="faq-question">
-                        <span>Czy korzystanie z platformy ZSEM Tech jest całkowicie bezpłatne?</span>
-                        <i class="bi bi-chevron-down faq-chevron"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p><strong>Tak, w 100% bezpłatne.</strong> ZSEM Tech to projekt edukacyjny stworzony przez uczniów i nauczycieli Zespołu Szkół Elektryczno-Mechanicznych w Nowym Sączu. Nie pobieramy żadnych opłat, nie wyświetlamy irytujących reklam ani nie wymagamy subskrypcji.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item reveal-on-scroll">
-                    <summary class="faq-question">
-                        <span>Czy muszę zakładać konto, aby poćwiczyć pytania?</span>
-                        <i class="bi bi-chevron-down faq-chevron"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Nie! Dzięki <strong>Trybowi Gościa</strong> możesz od razu uruchomić pełny test egzaminacyjny lub dołączyć do sprawdzianu szkolnego kodem PIN. Założenie konta jest jednak zalecane, jeśli chcesz zbierać punkty XP, zachować historię i śledzić statystyki opanowania pytań.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item reveal-on-scroll">
-                    <summary class="faq-question">
-                        <span>Jak dołączyć do sprawdzianu utworzonego przez nauczyciela?</span>
-                        <i class="bi bi-chevron-down faq-chevron"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Wystarczy wpisać 6-znakowy kod PIN podany przez nauczyciela w polu na samej górze strony głównej lub przejść do podstrony <a href="exam/join.php">Kod sprawdzianu</a>. Zostaniesz automatycznie przekierowany do aktywnej sesji sprawdzianu.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item reveal-on-scroll">
-                    <summary class="faq-question">
-                        <span>Skąd pochodzą pytania w bazie i czy są aktualne?</span>
-                        <i class="bi bi-chevron-down faq-chevron"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Baza zawiera ponad 5 000 autentycznych pytań z oficjalnych sesji egzaminacyjnych Centralnej Komisji Egzaminacyjnej (CKE) z lat ubiegłych oraz pytań przygotowanych zgodnie z nową podstawą programową 2026 dla technika informatyka i programisty.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item reveal-on-scroll">
-                    <summary class="faq-question">
-                        <span>Jak działają pojedynki 1v1 na żywo?</span>
-                        <i class="bi bi-chevron-down faq-chevron"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Po zalogowaniu możesz rzucić wyzwanie dowolnemu użytkownikowi platformy lub znajomemu z klasy. Obaj gracze odpowiadają na ten sam zestaw 5-10 pytań z wybranej kwalifikacji. Liczy się poprawność i czas odpowiedzi. Zwycięzca zdobywa punkty rankingowe i awansuje w szkolnej tabeli wyników.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item reveal-on-scroll">
-                    <summary class="faq-question">
-                        <span>Czy certyfikat ukończenia kursu można dodać do CV lub LinkedIn?</span>
-                        <i class="bi bi-chevron-down faq-chevron"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Tak! Każdy wygenerowany certyfikat posiada swój unikalny identyfikator kryptograficzny oraz publiczny adres URL na stronie <a href="verify_certificate.php">Weryfikacji certyfikatów</a>, dzięki czemu przyszły pracodawca lub nauczyciel może potwierdzić jego autentyczność.</p>
-                    </div>
-                </details>
-            </div>
-        </div>
-    </section>
-
-    <!-- CREATORS / AUTHORS SECTION -->
-    <section class="landing-creators" id="tworcy" aria-label="Twórcy platformy">
-        <div class="landing-container">
-            <div class="creators-layout">
-                <div class="creators-copy reveal-on-scroll">
-                    <div class="section-badge"><i class="bi bi-code-square"></i> Zespół ZSEM Tech</div>
-                    <h2>Twórcy platformy</h2>
-                    <p>ZSEM Tech to autorski projekt edukacyjny rozwijany w Zespole Szkół Elektryczno-Mechanicznych im. gen. Józefa Kustronia w Nowym Sączu. Poznaj autorów stojących za architekturą i rozwojem platformy.</p>
-                    
-                    <div class="school-affiliation-card mt-4">
-                        <div class="school-icon"><i class="bi bi-building"></i></div>
-                        <div class="school-info">
-                            <strong>Zespół Szkół Elektryczno-Mechanicznych</strong>
-                            <span>im. gen. Józefa Kustronia w Nowym Sączu</span>
-                            <a href="https://zsem.edu.pl/" target="_blank" rel="noopener noreferrer" class="school-link">Odwiedź stronę szkoły <i class="bi bi-box-arrow-up-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="creators-grid">
-                    <!-- Damian Podgórski -->
-                    <a href="pages/author_damian.php" class="creator-card reveal-on-scroll">
-                        <div class="creator-avatar">DP</div>
-                        <div class="creator-info">
-                            <div class="creator-name-row">
-                                <strong>Damian Podgórski</strong>
-                                <span class="creator-badge">Lead Dev</span>
-                            </div>
-                            <span class="creator-title">Zastępca Przewodniczącego ZSEM Tech</span>
-                            <span class="creator-role">Główny Programista &amp; Architekt Systemu</span>
-                        </div>
-                        <div class="creator-arrow"><i class="bi bi-arrow-right"></i></div>
-                    </a>
-
-                    <!-- Michał Michalik -->
-                    <a href="pages/author_michal.php" class="creator-card reveal-on-scroll">
-                        <div class="creator-avatar">MM</div>
-                        <div class="creator-info">
-                            <div class="creator-name-row">
-                                <strong>Michał Michalik</strong>
-                                <span class="creator-badge">Project Lead</span>
-                            </div>
-                            <span class="creator-title">Przewodniczący ZSEM Tech</span>
-                            <span class="creator-role">Koordynator Projektu &amp; Współtwórca</span>
-                        </div>
-                        <div class="creator-arrow"><i class="bi bi-arrow-right"></i></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- MODERN LANDING FOOTER -->
-    <footer class="landing-footer" role="contentinfo" aria-label="Stopka strony">
-        <div class="landing-container">
-            <div class="footer-top-grid">
-                <!-- Brand Info -->
-                <div class="footer-brand-col">
-                    <a href="landing.php" class="landing-brand mb-3">
-                        <img src="zsemtech_profile.ico" alt="Logo ZSEM Tech" width="34" height="34" loading="lazy" decoding="async">
-                        <span class="brand-text">ZSEM <span class="brand-accent">Tech</span></span>
-                    </a>
-                    <p class="footer-desc">
-                        Nowoczesna platforma edukacyjna do przygotowania do egzaminów zawodowych CKE z kwalifikacji informatycznych i programistycznych. Projekt non-profit społeczności ZSEM w Nowym Sączu.
-                    </p>
-                    <div class="footer-social-links">
-                        <a href="https://www.facebook.com/people/ZSEM-Tech/61556411931896/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Facebook ZSEM Tech"><i class="bi bi-facebook"></i></a>
-                        <a href="https://x.com/zsem_tech" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="X ZSEM Tech"><i class="bi bi-twitter-x"></i></a>
-                        <a href="https://www.instagram.com/zsem.tech" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram ZSEM Tech"><i class="bi bi-instagram"></i></a>
-                        <a href="https://www.tiktok.com/@zsem.tech" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="TikTok ZSEM Tech"><i class="bi bi-tiktok"></i></a>
-                        <a href="https://zsem.edu.pl/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Oficjalna strona ZSEM"><i class="bi bi-globe2"></i></a>
-                    </div>
-                </div>
-
-                <!-- Navigation links: Platforma -->
-                <div class="footer-links-col">
-                    <h4 class="footer-heading">Platforma</h4>
-                    <ul class="footer-nav-list">
-                        <li><a href="categories.php"><i class="bi bi-chevron-right small"></i> Kwalifikacje CKE</a></li>
-                        <li><a href="practice.php"><i class="bi bi-chevron-right small"></i> Inteligentna Praktyka</a></li>
-                        <li><a href="test.php"><i class="bi bi-chevron-right small"></i> Symulator Egzaminu</a></li>
-                        <li><a href="flashcards.php"><i class="bi bi-chevron-right small"></i> Fiszki IT</a></li>
-                        <li><a href="dictionary.php"><i class="bi bi-chevron-right small"></i> Słownik Pojęć</a></li>
-                        <li><a href="ranking.php"><i class="bi bi-chevron-right small"></i> Ranking Uczniów</a></li>
-                        <li><a href="courses.php"><i class="bi bi-chevron-right small"></i> Kursy &amp; Certyfikaty</a></li>
+                <article class="access-card student reveal" data-d="100ms">
+                    <span class="recommended-badge">Polecane</span>
+                    <h3>Konto ucznia</h3>
+                    <div class="price"><strong>Za darmo</strong><span>Dla każdego ucznia</span></div>
+                    <ul>
+                        <li>Zapisana historia ćwiczeń</li>
+                        <li>Statystyki wyników i postępów</li>
+                        <li>XP, odznaki i rankingi</li>
+                        <li>Codzienne wyzwania i pojedynki 1 na 1</li>
+                        <li>Kamienie milowe nauki</li>
                     </ul>
-                </div>
-
-                <!-- Navigation links: Dostęp & Sprawdziany -->
-                <div class="footer-links-col">
-                    <h4 class="footer-heading">Dostęp &amp; Narzędzia</h4>
-                    <ul class="footer-nav-list">
-                        <li><a href="exam/join.php"><i class="bi bi-chevron-right small"></i> Dołącz do sprawdzianu</a></li>
-                        <li><a href="auth/login.php"><i class="bi bi-chevron-right small"></i> Zaloguj się</a></li>
-                        <li><a href="auth/register.php"><i class="bi bi-chevron-right small"></i> Załóż konto ucznia</a></li>
-                        <li><a href="verify_certificate.php"><i class="bi bi-chevron-right small"></i> Weryfikacja certyfikatu</a></li>
-                        <li><a href="pages/careers.php"><i class="bi bi-chevron-right small"></i> Kariery w IT</a></li>
-                        <li><a href="pages/author_damian.php"><i class="bi bi-chevron-right small"></i> Damian Podgórski</a></li>
-                        <li><a href="pages/author_michal.php"><i class="bi bi-chevron-right small"></i> Michał Michalik</a></li>
+                    <?php if ($loggedIn): ?>
+                    <a class="tile-btn" href="index.php">Przejdź do panelu</a>
+                    <?php else: ?>
+                    <a class="tile-btn" href="auth/register.php">Załóż konto ucznia</a>
+                    <?php endif; ?>
+                </article>
+                <article class="access-card teacher reveal" data-d="200ms">
+                    <h3>Konto nauczyciela</h3>
+                    <div class="price"><strong>Klasowe</strong><span>Dla nauczycieli</span></div>
+                    <ul>
+                        <li>Twórz własne sprawdziany</li>
+                        <li>Śledź aktywność klasy</li>
+                        <li>Przeglądaj wyniki uczniów</li>
+                        <li>Generuj arkusze do druku</li>
                     </ul>
-                </div>
-
-                <!-- Navigation links: Bezpieczeństwo & Zgodność -->
-                <div class="footer-links-col">
-                    <h4 class="footer-heading">Informacje &amp; Prawo</h4>
-                    <ul class="footer-nav-list">
-                        <li><a href="pages/privacy.php"><i class="bi bi-chevron-right small"></i> Polityka Prywatności</a></li>
-                        <li><a href="pages/polityka-cookies.php"><i class="bi bi-chevron-right small"></i> Polityka Cookies</a></li>
-                        <li><a href="pages/terms.php"><i class="bi bi-chevron-right small"></i> Regulamin Serwisu</a></li>
-                        <li><a href="pages/dostepnosc.php"><i class="bi bi-chevron-right small"></i> Deklaracja Dostępności</a></li>
-                        <li><a href="pages/zglos-naruszenie.php"><i class="bi bi-chevron-right small"></i> Zgłoś Naruszenie</a></li>
-                        <li><a href="pages/contact.php"><i class="bi bi-chevron-right small"></i> Kontakt z Administracją</a></li>
-                    </ul>
-                </div>
+                    <?php if ($loggedIn): ?>
+                    <a class="tile-btn" href="index.php">Przejdź do panelu</a>
+                    <?php else: ?>
+                    <a class="tile-btn" href="auth/register.php">Załóż konto nauczyciela</a>
+                    <?php endif; ?>
+                </article>
             </div>
+        </div>
+    </section>
 
-            <!-- Footer Bottom Bar -->
-            <div class="footer-bottom-bar">
-                <div class="footer-copy">
-                    &copy; 2024–2026 <strong>ZSEM Tech</strong>. Wszystkie prawa zastrzeżone. Projekt edukacyjny ZSEM w Nowym Sączu.
+    <section id="who">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <h2>Dla kogo <em>to jest</em></h2>
+                <p>ZSEM Tech wspiera uczniów przygotowujących się do egzaminów zawodowych IT oraz nauczycieli, którzy ich uczą.</p>
+            </div>
+            <div class="audience-grid">
+                <article class="audience reveal" data-d="0ms">
+                    <h3>Uczniowie</h3>
+                    <p>Ćwicz tematami, czytaj wyjaśnienie po każdej odpowiedzi i wracaj do błędnych pytań, aż je zapamiętasz.</p>
+                    <a class="text-link" href="practice.php">Zacznij ćwiczyć <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="audience reveal" data-d="120ms">
+                    <h3>Nauczyciele</h3>
+                    <p>Prowadź sprawdziany klasowe z sześcioznakowym PIN-em, śledź odpowiedzi na żywo i drukuj arkusze grup A i B z kluczem odpowiedzi.</p>
+                    <a class="text-link" href="exam/join.php">Sprawdziany klasowe <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="why tint tint-sage" id="why">
+        <div class="wrap">
+            <div class="why-grid">
+                <div>
+                    <p class="why-lede split">Dobra nauka do egzaminu nie powinna zależeć od <em>szczęścia</em> ani od jednego <em>podręcznika</em>.</p>
+                    <p class="why-body reveal" data-d="100ms">Przygotowania do egzaminów często rozrzucone są po starych arkuszach, plikach i notatkach. Sami jesteśmy uczniami i stworzyliśmy ZSEM Tech, aby zebrać je w jednym darmowym, dobrze uporządkowanym miejscu.</p>
+                    <p class="why-body reveal" data-d="180ms">Wszystko jest darmowe, a platforma działa tak, jak naprawdę wygląda nauka: krótkie sesje, natychmiastowa informacja zwrotna i jasny plan, czego uczyć się dalej.</p>
                 </div>
-                <div class="footer-meta">
-                    <span><i class="bi bi-shield-check text-success"></i> Bezpieczne połączenie SSL</span>
-                    <span><i class="bi bi-code-slash text-primary"></i> Wersja 2026.1</span>
+                <div class="why-photos reveal" data-d="180ms" aria-label="Zdjęcia uczniów i sprzętu">
+                    <div class="why-photo placeholder top">
+                        <picture>
+                            <source type="image/webp" srcset="assets/images/landing/team-480.webp 480w, assets/images/landing/team-960.webp 960w" sizes="(max-width: 620px) 58vw, 220px">
+                            <img src="assets/images/landing/team-480.webp" alt="Uczniowie pracujący razem przy komputerach w pracowni" width="960" height="640" loading="lazy" decoding="async">
+                        </picture>
+                    </div>
+                    <div class="why-photo main">
+                        <picture>
+                            <source type="image/webp" srcset="assets/images/landing/classroom-480.webp 480w, assets/images/landing/classroom-960.webp 960w, assets/images/landing/classroom-1440.webp 1440w" sizes="(max-width: 620px) 78vw, (max-width: 900px) 60vw, 420px">
+                            <img src="assets/images/landing/classroom-960.webp" alt="Uczniowie pracujący razem przy komputerach w klasie" width="1440" height="960" loading="lazy" decoding="async">
+                        </picture>
+                    </div>
+                    <div class="why-photo placeholder bottom">
+                        <picture>
+                            <source type="image/webp" srcset="assets/images/landing/hardware-480.webp 480w, assets/images/landing/hardware-960.webp 960w, assets/images/landing/hardware-1440.webp 1440w" sizes="(max-width: 620px) 58vw, 220px">
+                            <img src="assets/images/landing/hardware-480.webp" alt="Podzespoły komputerowe na szkolnej ławce" width="1440" height="960" loading="lazy" decoding="async">
+                        </picture>
+                    </div>
                 </div>
             </div>
         </div>
-    </footer>
+    </section>
+
+    <section class="community tint tint-butter" id="community">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <h2>Tworzone przez uczniów,<br><em>dla uczniów.</em></h2>
+                <p>Baza pytań rośnie dzięki treściom tworzonym i zgłaszanym przez uczniów, co czyni przygotowania do egzaminów bardziej wspólnymi i dostępnymi.</p>
+            </div>
+            <div class="audience-grid">
+                <article class="audience reveal" data-d="0ms">
+                    <h3>Kto może zgłaszać pytania?</h3>
+                    <p>Uczniowie i nauczyciele z kontem ZSEM Tech mogą zgłaszać pytania do weryfikacji. Zgłaszane treści powinny być poprawne, jasno sformułowane i zgodne z kwalifikacją IT.</p>
+                    <a class="text-link" href="pages/cooperation.php">Współpraca <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="audience reveal" data-d="120ms">
+                    <h3>Zauważyłeś błąd?</h3>
+                    <p>Każdy może zgłosić pytanie, odpowiedź lub wyjaśnienie, które wydaje się błędne. Zgłoszenia są weryfikowane, aby baza była przydatna i wiarygodna dla wszystkich.</p>
+                    <a class="text-link" href="pages/zglos-naruszenie.php">Zgłoś błąd <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="team-section tint tint-team" id="team">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <h2>Ludzie <em>za projektem</em></h2>
+                <p>Zespół uczniów budujący przejrzyste i przystępne narzędzia do nauki.</p>
+            </div>
+            <div class="team-grid">
+                <article class="person reveal" data-d="0ms">
+                    <div class="photo">
+                        <span class="initials" aria-hidden="true">DP</span>
+                    </div>
+                    <div>
+                        <h3>Damian Podgórski</h3>
+                        <p class="person-role">Główny programista</p>
+                        <p>Architektura systemu i rozwój. Wiceprzewodniczący ZSEM Tech.</p>
+                        <a class="text-link linkedin-link" href="https://www.linkedin.com/in/damian-podg%C3%B3rski-5b615b3b7/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    </div>
+                </article>
+                <article class="person reveal" data-d="120ms">
+                    <div class="photo">
+                        <span class="initials" aria-hidden="true">MM</span>
+                    </div>
+                    <div>
+                        <h3>Michał Michalik</h3>
+                        <p class="person-role">Lider projektu</p>
+                        <p>Koordynacja projektu i rozwój. Przewodniczący ZSEM Tech.</p>
+                        <a class="text-link linkedin-link" href="https://www.linkedin.com/in/micha%C5%82-michalik-927a95311/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    </div>
+                </article>
+                <article class="person reveal" data-d="240ms">
+                    <div class="photo">
+                        <span class="initials" aria-hidden="true">RC</span>
+                    </div>
+                    <div>
+                        <h3>Rafał Ciastoń</h3>
+                        <p class="person-role">Opiekun projektu</p>
+                        <p>Wsparcie w koordynacji i kierowaniu rozwojem projektu.</p>
+                        <a class="text-link linkedin-link" href="https://www.linkedin.com/in/rafa%C5%82-ciasto%C5%84-262272275/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="voices">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <h2>Co mówią <em>użytkownicy</em></h2>
+                <p>Opinie uczniów i nauczycieli o ZSEM Tech.</p>
+            </div>
+            <button class="carousel-control" type="button" aria-label="Zatrzymaj przesuwanie opinii">Zatrzymaj przesuwanie</button>
+            <div class="quote-grid">
+                <figure class="quote reveal" data-d="0ms">
+                    <blockquote>„Zero reklam, tryb gościa od ręki i od razu widzisz, co zrobiłeś źle. Obowiązkowa pozycja przed egzaminem.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">M</span>
+                        <div><b>Mateusz</b><span>uczeń 3 klasy technikum informatycznego</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="100ms">
+                    <blockquote>„Zamiast męczyć nudne PDF-y, robię szybkie quizy w autobusie.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">K</span>
+                        <div><b>Kacper</b><span>uczeń 4 klasy technikum informatycznego</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="200ms">
+                    <blockquote>„Zrobione przez uczniów, którzy wiedzą, co naprawdę działa w klasie. Oszczędza mi godziny sprawdzania i trzyma klasę zaangażowaną.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">T</span>
+                        <div><b>Tomasz</b><span>nauczyciel informatyki</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="0ms">
+                    <blockquote>„Wreszcie nie musiałem zakładać kolejnego konta. Klikam i działam.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">M</span>
+                        <div><b>Michał</b><span>student 2. roku informatyki</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="100ms">
+                    <blockquote>„Wciągnęło mnie bicie własnego wyniku. O niebo lepsze niż wpatrywanie się w slajdy z wykładu.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">D</span>
+                        <div><b>Dawid</b><span>student 1. roku informatyki</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="200ms">
+                    <blockquote>„Bez paywalli, bez wyskakujących okienek, nie zacina się na starym laptopie. Rzadka perełka wśród studenckich projektów.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">K</span>
+                        <div><b>Kuba</b><span>student inżynierii oprogramowania</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="0ms">
+                    <blockquote>„Nie prosi o e-mail, nie spamuje powiadomieniami, po prostu pozwala się uczyć. Dlaczego każda strona tak nie wygląda?”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">N</span>
+                        <div><b>Natalia</b><span>studentka 1. roku data science</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="100ms">
+                    <blockquote>„Wreszcie strona do nauki, która nie wygląda na próbę wyciągnięcia pieniędzy. Konkretnie i na temat.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">I</span>
+                        <div><b>Igor</b><span>maturzysta (informatyka)</span></div>
+                    </figcaption>
+                </figure>
+                <figure class="quote reveal" data-d="200ms">
+                    <blockquote>„Szczerze? Lepsze niż oficjalne materiały od naszego wykładowcy.”</blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">K</span>
+                        <div><b>Karolina</b><span>studentka 2. roku data science</span></div>
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq" id="faq">
+        <div class="wrap faq-grid">
+            <h2 class="reveal">Często zadawane <em>pytania</em></h2>
+            <div class="reveal" data-d="120ms">
+                <details open><summary>Czy ZSEM Tech jest darmowe?</summary><p>Tak. Wszyscy uczniowie mogą korzystać z platformy bezpłatnie.</p></details>
+                <details><summary>Dla kogo jest ZSEM Tech?</summary><p>Dla uczniów przygotowujących się do kwalifikacji IT i programowania oraz nauczycieli prowadzących sprawdziany klasowe.</p></details>
+                <details><summary>Czy potrzebuję konta?</summary><p>Nie. Możesz korzystać z trybu gościa bez rejestracji. Konto jest potrzebne, aby zapisywać wyniki i postępy.</p></details>
+                <details><summary>Jak dołączyć do sprawdzianu klasowego?</summary><p>Wejdź na stronę <a href="exam/join.php">Dołącz do sprawdzianu</a> i wpisz sześcioznakowy kod PIN od nauczyciela.</p></details>
+                <details><summary>Jak działają pojedynki 1 na 1?</summary><p>Zaproś innego ucznia do pojedynku. Oboje odpowiadacie na te same pytania w ograniczonym czasie, a wyniki wyłaniają zwycięzcę.</p></details>
+                <details><summary>Co zrobić, gdy w pytaniu jest błąd?</summary><p>Zgłoś to przez <a href="pages/zglos-naruszenie.php">formularz zgłoszenia</a>. Każde zgłoszenie jest sprawdzane.</p></details>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta tint tint-butter">
+        <div class="wrap cta-inner reveal">
+            <h2>Zacznij od <em>jednego pytania.</em></h2>
+            <p>Darmowe dla każdego ucznia. Bez rejestracji, żeby zacząć.</p>
+            <div class="actions">
+                <a class="btn" href="#qualifications">Przeglądaj kwalifikacje</a>
+                <?php if ($loggedIn): ?>
+                <a class="text-link" href="index.php">Przejdź do panelu <span aria-hidden="true">→</span></a>
+                <?php else: ?>
+                <a class="text-link" href="auth/register.php">Załóż konto <span aria-hidden="true">→</span></a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </section>
 </main>
 
-<script src="assets/js/landing.js"></script>
+<footer aria-label="Stopka">
+    <div class="wrap">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="#top" aria-label="ZSEM Tech – na górę">
+                    <span class="brand-logo" role="img" aria-label="ZSEM Tech"></span>
+                </a>
+                <p>Nowoczesna platforma do nauki do egzaminów IT i programowania. Projekt non-profit uczniów ZSEM w Nowym Sączu.</p>
+                <div class="socials">
+                    <a href="https://www.facebook.com/people/ZSEM-Tech/61556411931896/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">Fb</a>
+                    <a href="https://x.com/zsem_tech" target="_blank" rel="noopener noreferrer" aria-label="X">X</a>
+                    <a href="https://www.instagram.com/zsem.tech" target="_blank" rel="noopener noreferrer" aria-label="Instagram">Ig</a>
+                    <a href="https://www.tiktok.com/@zsem.tech" target="_blank" rel="noopener noreferrer" aria-label="TikTok">Tt</a>
+                    <a href="https://zsemtech.zsem.edu.pl/" target="_blank" rel="noopener noreferrer" aria-label="Strona szkoły">Www</a>
+                </div>
+                <figure class="mini-map">
+                    <iframe title="Mapa: Bolesława Limanowskiego 4, Nowy Sącz" loading="lazy" src="https://www.openstreetmap.org/export/embed?bbox=20.701619088649753%2C49.609107465407995%2C20.70515960454941%2C49.61066474976207&amp;layer=mapnik"></iframe>
+                    <figcaption>
+                        <span>Bolesława Limanowskiego 4, Nowy Sącz</span>
+                        <a href="https://www.openstreetmap.org/search?query=Boles%C5%82awa%20Limanowskiego%204%2C%20Nowy%20S%C4%85cz" target="_blank" rel="noopener">Otwórz mapę →</a>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <nav class="footer-col" aria-label="Platforma">
+                <h4>Platforma</h4>
+                <a href="categories.php">Kwalifikacje</a>
+                <a href="practice.php">Inteligentna praktyka</a>
+                <a href="test.php">Symulator egzaminu</a>
+                <a href="flashcards.php">Fiszki</a>
+                <a href="dictionary.php">Słownik IT</a>
+                <a href="ranking.php">Ranking uczniów</a>
+                <a href="courses.php">Kursy i certyfikaty</a>
+            </nav>
+
+            <section class="project-partners" aria-label="Kontakt">
+                <div class="contact-block" aria-labelledby="contact-title">
+                    <h4 id="contact-title">Kontakt</h4>
+                    <address>
+                        <span>ul. Limanowskiego 4, 33-300 Nowy Sącz</span>
+                        <a href="mailto:zsemtech@zsem.edu.pl">zsemtech@zsem.edu.pl</a>
+                        <a href="tel:+48184437115">+48 18 443 71 15</a>
+                    </address>
+                </div>
+            </section>
+
+            <nav class="footer-col" aria-label="Dostęp i narzędzia">
+                <h4>Dostęp i narzędzia</h4>
+                <a href="exam/join.php">Dołącz do sprawdzianu</a>
+                <?php if ($loggedIn): ?>
+                <a href="index.php">Mój panel</a>
+                <?php else: ?>
+                <a href="auth/login.php">Zaloguj się</a>
+                <?php endif; ?>
+                <a href="auth/register.php">Załóż konto ucznia</a>
+                <a href="verify_certificate.php">Weryfikacja certyfikatu</a>
+                <a href="pages/careers.php">Kariera</a>
+                <a href="pages/author_damian.php">Damian Podgórski</a>
+                <a href="pages/author_michal.php">Michał Michalik</a>
+            </nav>
+
+            <nav class="footer-col" aria-label="Informacje i prawo">
+                <h4>Informacje i prawo</h4>
+                <a href="pages/privacy.php">Polityka prywatności</a>
+                <a href="pages/polityka-cookies.php">Polityka cookies</a>
+                <a href="pages/polityka-cookies.php" data-cookie-settings>Ustawienia cookies</a>
+                <a href="pages/terms.php">Regulamin</a>
+                <a href="pages/dostepnosc.php">Deklaracja dostępności</a>
+                <a href="pages/zglos-naruszenie.php">Zgłoś naruszenie</a>
+                <a href="pages/contact.php">Kontakt z administracją</a>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2024–2026 ZSEM Tech. Wszelkie prawa zastrzeżone.</span>
+            <span class="made-in-polish"><span class="made-word">Made in Poland</span><span class="made-heart white" aria-hidden="true">🤍</span><span class="made-heart" aria-hidden="true">❤️</span></span>
+        </div>
+    </div>
+</footer>
+
 <?php include __DIR__ . '/includes/cookie_consent.php'; ?>
+
+<script src="assets/js/landing.js" defer></script>
 </body>
 </html>

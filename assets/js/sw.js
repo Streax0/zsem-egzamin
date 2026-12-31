@@ -3,11 +3,17 @@
  * Provides offline caching, network-first strategy for dynamic queries,
  * and background offline sync capabilities.
  */
-const CACHE_NAME = 'zsem-tech-v2.2.0';
+const CACHE_NAME = 'zsem-tech-v2.3.0';
 const STATIC_ASSETS = [
     './assets/css/style.css',
     './assets/css/dashboard-new.css',
     './assets/css/fonts.css',
+    './assets/css/zsem-fonts.css',
+    './assets/css/shared.css',
+    './assets/css/learning-layout.css',
+    './assets/css/account-layout.css',
+    './assets/css/management-layout.css',
+    './assets/js/app-navigation.js',
     './assets/js/theme-handler.js',
     './assets/js/devtools-guard.js',
     './assets/js/utils.js',
@@ -77,20 +83,39 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Static CSS/JS/Fonts -> Cache First with Network Fallback
-    if (request.destination === 'style' || request.destination === 'script' || request.destination === 'font' || request.destination === 'image') {
-        event.respondWith(
-            caches.match(request, { ignoreSearch: true }).then((cached) => {
-                if (cached) return cached;
-                return fetch(request).then((response) => {
-                    if (response && response.status === 200) {
-                        const clone = response.clone();
-                        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-                    }
-                    return response;
-                }).catch(() => caches.match('./zsemtech_profile.ico', { ignoreSearch: true }));
-            })
-        );
+    // Refresh styles and scripts from the network, keeping a copy for offline use.
+    if (request.destination === 'style' || request.destination === 'script') {
+        event.respondWith((async () => {
+            const cache = await caches.open(CACHE_NAME);
+            try {
+                const response = await fetch(request, { cache: 'no-cache' });
+                if (response.ok && response.type !== 'opaque') {
+                    await cache.put(request, response.clone()).catch(() => {});
+                }
+                return response;
+            } catch (error) {
+                const cached = await cache.match(request) || await cache.match(request, { ignoreSearch: true });
+                return cached || new Response('', {
+                    status: 503,
+                    headers: { 'Content-Type': request.destination === 'style' ? 'text/css' : 'application/javascript' }
+                });
+            }
+        })());
+        return;
+    }
+
+    // Fonts and images can be reused while offline or online.
+    if (request.destination === 'font' || request.destination === 'image') {
+        event.respondWith((async () => {
+            const cache = await caches.open(CACHE_NAME);
+            const cached = await cache.match(request);
+            if (cached) return cached;
+            const response = await fetch(request);
+            if (response.ok && response.type !== 'opaque') {
+                await cache.put(request, response.clone()).catch(() => {});
+            }
+            return response;
+        })());
         return;
     }
 

@@ -220,48 +220,57 @@ include 'includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <!-- Welcome Card -->
-                <div class="welcome-card dashboard-hero animate-in" style="overflow: hidden;">
-                    <div class="dashboard-hero-inner">
-                        <div class="hero-left" style="text-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);">
-                            <div class="hero-rank-pill" style="border-color: rgba(255, 255, 255, 0.18); background: rgba(15, 23, 42, 0.35); color: #ffffff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
-                                <i class="bi <?php echo htmlspecialchars($rankInfo['icon'] ?? 'bi-stars'); ?>" style="color: <?php echo $rankInfo['color'] ?? '#fff'; ?>;"></i>
-                                <span style="color: #ffffff; font-weight: 800;"><?php echo htmlspecialchars(strtoupper($rankInfo['name'] ?? 'BRONZE')); ?></span>
+                <section class="dashboard-overview" aria-label="Podsumowanie nauki">
+                    <div class="dashboard-intro">
+                        <h1>Witaj, <?php echo htmlspecialchars($_SESSION['username'] ?? 'admin'); ?>!</h1>
+                        <p class="dashboard-intro-copy">Twoja nauka, wyniki i dzisiejsze zadania w jednym miejscu.</p>
+                        <a class="dashboard-text-link" href="user/progress.php">Zobacz statystyki <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                    <div class="dashboard-rank">
+                        <div class="dashboard-rank-top">
+                            <span class="dashboard-rank-icon"><i class="bi <?php echo htmlspecialchars($rankInfo['icon'] ?? 'bi-stars'); ?>" aria-hidden="true"></i></span>
+                            <div>
+                                <span class="dashboard-rank-caption">Twoja ranga</span>
+                                <strong><?php echo htmlspecialchars($rankInfo['name'] ?? 'Bronze'); ?></strong>
                             </div>
-                            <h1 class="h2" style="font-weight: 800; color: #ffffff;">Witaj, <?php echo htmlspecialchars($_SESSION['username'] ?? 'admin'); ?>!</h1>
-                            <p class="mb-4 text-white" style="font-size: 1.05rem; line-height: 1.6; font-weight: 500; opacity: 0.95;">Rozwiąż dzisiejsze testy egzaminacyjne, wykonaj aktywne misje i zdobywaj cenne punkty XP na drodze do kolejnego awansu.</p>
-                            <div class="welcome-actions">
-                                <a href="test.php?mode=exam&setup=1" class="btn-welcome btn-welcome-primary" style="box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);" data-default-test-start>
-                                    <i class="bi bi-play-fill"></i>
-                                    <span data-default-test-label>Rozpocznij test</span>
-                                </a>
-                                <a href="user/progress.php" class="btn-welcome btn-welcome-outline" style="background: rgba(15, 23, 42, 0.25); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.08);">
-                                    <i class="bi bi-bar-chart"></i>
-                                    Statystyki
-                                </a>
-                            </div>
+                            <span class="dashboard-xp"><?php echo number_format((int)($currentUser['xp'] ?? 0)); ?> XP</span>
                         </div>
-                        <div class="hero-right">
-                            <div class="xp-summary-card" style="backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-color: rgba(255, 255, 255, 0.1); background: rgba(15, 23, 42, 0.45); box-shadow: 0 30px 70px rgba(15, 23, 42, 0.25); border-radius: 2rem;">
-                                <div class="xp-summary-icon" style="background: rgba(255, 255, 255, 0.08); color: <?php echo $rankInfo['color'] ?? '#fff'; ?>; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 0 20px color-mix(in srgb, <?php echo $rankInfo['color'] ?? '#fff'; ?> 30%, transparent); display: inline-flex; align-items: center; justify-content: center;">
-                                    <i class="bi <?php echo htmlspecialchars($rankInfo['icon'] ?? 'bi-shield-fill'); ?>" style="font-size: 1.8rem; filter: drop-shadow(0 0 8px <?php echo $rankInfo['color'] ?? '#fff'; ?>);"></i>
-                                </div>
-                                <div class="xp-summary-body" style="color: #ffffff;">
-                                    <div class="xp-summary-label" style="color: rgba(255, 255, 255, 0.7); font-weight: 700; letter-spacing: 0.15em; font-size: 0.8rem;">TWOJE XP</div>
-                                    <div class="xp-summary-value" style="font-size: 3rem; font-weight: 900; color: #ffffff; letter-spacing: -0.02em;"><?php echo number_format((int)($currentUser['xp'] ?? 0)); ?></div>
-                                </div>
-                                <div class="xp-progress-line" style="height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin-top: 0.5rem; border: 1px solid rgba(255, 255, 255, 0.05);">
-                                    <div class="xp-progress-fill" style="width: <?php echo min(100, max(0, (float)($rankInfo['progress'] ?? 0))); ?>%; background: linear-gradient(90deg, #ffffff, <?php echo $rankInfo['color'] ?? '#ffffff'; ?>); box-shadow: 0 0 10px <?php echo $rankInfo['color'] ?? '#ffffff'; ?>; border-radius: inherit; height: 100%; transition: width 0.5s ease;"></div>
-                                </div>
-                                <div class="xp-summary-meta" style="margin-top: 0.2rem; display: flex; justify-content: space-between; gap: 1rem; color: rgba(255, 255, 255, 0.8); font-size: 0.88rem; font-weight: 600;">
-                                    <span>Postęp: <?php echo min(100, max(0, (float)($rankInfo['progress'] ?? 0))); ?>%</span>
-                                    <span><?php echo $rankInfo['next_name'] ? number_format($rankInfo['xp_to_next']) . ' XP do: ' . htmlspecialchars($rankInfo['next_name']) : 'Maksymalna ranga'; ?></span>
-                                </div>
-                            </div>
+                        <div class="dashboard-rank-track" role="progressbar" aria-label="Postęp rangi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo min(100, max(0, (float)($rankInfo['progress'] ?? 0))); ?>">
+                            <span style="width: <?php echo min(100, max(0, (float)($rankInfo['progress'] ?? 0))); ?>%"></span>
+                        </div>
+                        <div class="dashboard-rank-meta">
+                            <span><?php echo min(100, max(0, (float)($rankInfo['progress'] ?? 0))); ?>%</span>
+                            <span><?php echo $rankInfo['next_name'] ? number_format($rankInfo['xp_to_next']) . ' XP do: ' . htmlspecialchars($rankInfo['next_name']) : 'Maksymalna ranga'; ?></span>
                         </div>
                     </div>
-                </div>
+                    <div class="dashboard-visual" aria-hidden="true">
+                        <img src="assets/images/landing/hero-1152.webp" alt="" width="1152" height="768" fetchpriority="high" decoding="async">
+                    </div>
+                </section>
 
+                <section class="dashboard-launch" aria-labelledby="dashboard-launch-title">
+                    <h2 id="dashboard-launch-title">Szybki start</h2>
+                    <div class="dashboard-launch-grid">
+                        <a href="test.php?mode=exam&setup=1" class="dashboard-launch-item" data-default-test-start>
+                            <span class="dashboard-launch-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+                            <span><strong data-default-test-label>Rozpocznij test</strong><small>Sprawdź swoją wiedzę</small></span>
+                            <i class="bi bi-arrow-up-right dashboard-launch-arrow" aria-hidden="true"></i>
+                        </a>
+                        <a href="test.php?mode=single&setup=1&new=1" class="dashboard-launch-item">
+                            <span class="dashboard-launch-icon"><i class="bi bi-patch-question" aria-hidden="true"></i></span>
+                            <span><strong>Jedno pytanie</strong><small>Krótka powtórka</small></span>
+                            <i class="bi bi-arrow-up-right dashboard-launch-arrow" aria-hidden="true"></i>
+                        </a>
+                        <a href="exam/join.php" class="dashboard-launch-item">
+                            <span class="dashboard-launch-icon"><i class="bi bi-qr-code-scan" aria-hidden="true"></i></span>
+                            <span><strong>Sprawdzian</strong><small>Dołącz kodem</small></span>
+                            <i class="bi bi-arrow-up-right dashboard-launch-arrow" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="dashboard-metrics" aria-labelledby="dashboard-metrics-title">
+                    <h2 id="dashboard-metrics-title">Podsumowanie</h2>
                 <!-- Stats Row -->
                 <div class="stats-row">
                     <div class="stat-card-new">
@@ -307,6 +316,8 @@ include 'includes/header.php';
                         <div class="stat-label-new">Dni serii</div>
                     </div>
                 </div>
+
+                </section>
 
                 <!-- Main Grid -->
                 <div class="dashboard-grid">
@@ -483,26 +494,6 @@ include 'includes/header.php';
                             </div>
                         </div>
 
-                        <!-- Quick Start -->
-                        <div class="dashboard-panel">
-                            <div class="panel-header">
-                                <h2 class="panel-title h3">Szybki start</h2>
-                            </div>
-                            <div class="quick-start-buttons">
-                                <a href="test.php?mode=exam&setup=1" class="btn-qs btn-qs-blue" data-default-test-start>
-                                    <i class="bi bi-lightning-fill"></i>
-                                    <span data-default-test-label>Rozpocznij test</span>
-                                </a>
-                                <a href="test.php?mode=single&setup=1&new=1" class="btn-qs" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;">
-                                    <i class="bi bi-patch-question"></i>
-                                    Jedno pytanie
-                                </a>
-                                <a href="exam/join.php" class="btn-qs" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;">
-                                    <i class="bi bi-qr-code-scan"></i>
-                                    Sprawdzian
-                                </a>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </main>

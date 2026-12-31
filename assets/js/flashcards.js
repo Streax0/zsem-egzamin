@@ -4,9 +4,23 @@
     const progressKey = 'zsem.flashcards.progress.v2';
     const wrongKey = 'zsem.flashcards.wrong.v2';
 
-    const byId = (id) => document.getElementById(id);
+    const elements = new Map();
+    const byId = (id) => {
+        const cached = elements.get(id);
+        if (cached?.isConnected) return cached;
+        const element = document.getElementById(id);
+        if (element) elements.set(id, element);
+        else elements.delete(id);
+        return element;
+    };
     const cardBox = byId('flashcardCard');
     if (!cardBox) return;
+    const qualificationButtons = [...document.querySelectorAll('[data-flashcard-qual-card]')];
+    const difficultyButtons = [...document.querySelectorAll('[data-flashcard-difficulty]')];
+    const studyButtons = [...document.querySelectorAll('[data-flashcard-study]')];
+    const cardInner = cardBox.querySelector('.flashcard-card-inner');
+    const loadMoreButton = document.querySelector('[data-flashcard-load-more]');
+    let enterTimer = null;
 
     const safeJson = (value, fallback) => {
         try {
@@ -19,16 +33,21 @@
     };
 
     const normalizeCard = (card) => ({
-        qualification: String(card && card.qualification ? card.qualification : ''),
-        front: String(card && card.front ? card.front : ''),
-        back: String(card && card.back ? card.back : ''),
-        source: String(card && card.source ? card.source : 'Baza'),
-        difficulty: ['easy', 'medium', 'hard'].includes(String(card && card.difficulty ? card.difficulty : ''))
+        qualification: String(card?.qualification || ''),
+        front: String(card?.front || ''),
+        back: String(card?.back || ''),
+        source: String(card?.source || 'Baza'),
+        difficulty: ['easy', 'medium', 'hard'].includes(String(card?.difficulty || ''))
             ? String(card.difficulty)
             : 'medium',
-        wiki: String(card && card.wiki ? card.wiki : ''),
-        youtube: String(card && card.youtube ? card.youtube : '')
+        wiki: String(card?.wiki || ''),
+        youtube: String(card?.youtube || '')
     });
+
+    const normalizedCards = dictCards.map(normalizeCard).filter((card) => card.front && card.back);
+    const searchableText = new WeakMap(normalizedCards.map((card) => [
+        card, `${card.front} ${card.back}`.toLocaleLowerCase('pl')
+    ]));
 
     let progress = safeJson(localStorage.getItem(progressKey), {});
     let wrong = safeJson(localStorage.getItem(wrongKey), { expires: 0, ids: [] });
@@ -38,6 +57,7 @@
     let visibleListCount = 12;
     let difficultyFilter = 'all';
     let studyMode = 'all';
+    let searchTimer = null;
 
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
         '&': '&amp;',
@@ -58,8 +78,8 @@
         }
     };
 
-    const cardId = (card) => `${card.qualification}:${card.front}`;
-    const due = (card) => (progress[cardId(card)]?.due || 0) <= Date.now();
+    const cardIds = new WeakMap(normalizedCards.map((card) => [card, card.qualification + ':' + card.front]));
+    const cardId = (card) => cardIds.get(card);
 
     const syncWrong = () => {
         if (!wrong || !Array.isArray(wrong.ids) || Number(wrong.expires || 0) <= Date.now()) {
@@ -68,70 +88,90 @@
         }
     };
 
-    function updateKpiCounters() {
-        const allNormalized = dictCards.map(normalizeCard).filter(c => c.front && c.back);
-        let masteredCount = 0;
+    let statsCache = null;
+    const getStats = () => {
+        const now = Date.now();
+        if (statsCache && now < statsCache.expires) return statsCache;
+        let mastered = 0;
         let dueCount = 0;
-
-        allNormalized.forEach((card) => {
-            const id = cardId(card);
-            const state = progress[id];
-            if (state && state.level === 'easy' && Number(state.reps || 0) >= 2) {
-                masteredCount++;
-            }
-            if (!state || Number(state.due || 0) <= Date.now()) {
-                dueCount++;
-            }
-        });
-
-        const masteredEl = byId('statMasteredCount');
-        if (masteredEl) masteredEl.textContent = masteredCount;
-
-        const dueEl = byId('statDueCount');
-        if (dueEl) dueEl.textContent = dueCount;
-    }
-
-    function qualificationProgress() {
-        const totals = {};
-        const done = {};
-        dictCards.map(normalizeCard).filter((card) => card.front && card.back).forEach((card) => {
+        let expires = Infinity;
+        const totals = new Map();
+        const done = new Map();
+        for (const card of normalizedCards) {
             const qual = card.qualification || 'Inne';
-            totals[qual] = (totals[qual] || 0) + 1;
             const state = progress[cardId(card)];
-            if (state && state.level && Number(state.due || 0) > Date.now()) {
-                done[qual] = (done[qual] || 0) + 1;
+            const dueAt = Number(state?.due || 0);
+            totals.set(qual, (totals.get(qual) || 0) + 1);
+            if (state?.level === 'easy' && Number(state.reps || 0) >= 2) mastered++;
+            if (!state || dueAt <= now) dueCount++;
+            if (state?.level && dueAt > now) {
+                done.set(qual, (done.get(qual) || 0) + 1);
+                expires = Math.min(expires, dueAt);
+            } else if (dueAt > now) {
+                expires = Math.min(expires, dueAt);
             }
-        });
-
-        return Object.keys(totals).sort((a, b) => a.localeCompare(b, 'pl')).slice(0, 5).map((qual) => {
-            const count = totals[qual] || 0;
-            const mastered = done[qual] || 0;
-            const pct = count > 0 ? Math.round((mastered / count) * 100) : 0;
-            return `<div class="flashcard-progress-row mb-2"><div class="d-flex justify-content-between small fw-bold mb-1"><span>${esc(qual)}</span><span>${mastered}/${count} (${pct}%)</span></div><div class="flashcard-progress-track"><div class="flashcard-progress-fill" style="width:${pct}%"></div></div></div>`;
+        }
+        const html = [...totals.keys()].sort((a, b) => a.localeCompare(b, 'pl')).slice(0, 5).map((qual) => {
+            const count = totals.get(qual);
+            const completed = done.get(qual) || 0;
+            const pct = Math.round(completed / count * 100);
+            return '<div class="flashcard-progress-row mb-2"><div class="d-flex justify-content-between small fw-bold mb-1"><span>' + esc(qual) + '</span><span>' + completed + '/' + count + ' (' + pct + '%)</span></div><div class="flashcard-progress-track"><div class="flashcard-progress-fill" style="width:' + pct + '%"></div></div></div>';
         }).join('');
-    }
-
+        statsCache = { mastered, dueCount, html, expires };
+        return statsCache;
+    };
+    function qualificationProgress() { return getStats().html; }
     window.qualificationProgress = qualificationProgress;
 
+    const progressTarget = document.querySelector('[data-flashcard-progress]');
+    let lastProgressHtml = null;
     function updateProgress() {
-        const target = document.querySelector('[data-flashcard-progress]');
-        if (!target) return;
-        target.innerHTML = qualificationProgress() || '<div class="small text-muted">Brak postępu dla kwalifikacji.</div>';
-        updateKpiCounters();
+        if (!progressTarget) return;
+        const stats = getStats();
+        const html = stats.html || '<div class="small text-muted">Brak postępu dla kwalifikacji.</div>';
+        if (html !== lastProgressHtml) {
+            progressTarget.innerHTML = html;
+            lastProgressHtml = html;
+        }
+        const masteredEl = byId('statMasteredCount');
+        const dueEl = byId('statDueCount');
+        if (masteredEl && masteredEl.textContent !== String(stats.mastered)) masteredEl.textContent = stats.mastered;
+        if (dueEl && dueEl.textContent !== String(stats.dueCount)) dueEl.textContent = stats.dueCount;
     }
 
     function syncQualificationCards() {
         const selected = byId('flashcardQual')?.value || 'all';
-        document.querySelectorAll('[data-flashcard-qual-card]').forEach((button) => {
+        qualificationButtons.forEach((button) => {
             button.classList.toggle('active', button.dataset.flashcardQualCard === selected);
         });
     }
 
+    let renderedPool = null;
+    let renderedLimit = 0;
+    let selectedListIndex = -1;
+    const listElement = byId('flashcardList');
+    function syncListSelection() {
+        if (!listElement || selectedListIndex === index) return;
+        const previous = listElement.children[selectedListIndex];
+        const current = listElement.children[index];
+        previous?.classList.remove('border-primary', 'bg-primary', 'bg-opacity-10');
+        if (current?.hasAttribute('data-flashcard-list-index')) {
+            current.classList.add('border-primary', 'bg-primary', 'bg-opacity-10');
+        }
+        selectedListIndex = index;
+    }
     function renderList() {
-        const list = byId('flashcardList');
-        const loadMore = document.querySelector('[data-flashcard-load-more]');
+        const list = listElement;
+        const loadMore = loadMoreButton;
         const count = byId('flashcardListCount');
         if (!list || !loadMore) return;
+        if (renderedPool === pool && renderedLimit === visibleListCount) {
+            syncListSelection();
+            return;
+        }
+        renderedPool = pool;
+        renderedLimit = visibleListCount;
+        selectedListIndex = index;
 
         const visible = pool.slice(0, visibleListCount);
         list.innerHTML = visible.length
@@ -189,15 +229,20 @@
         window.speechSynthesis.speak(utterance);
     }
 
+    let lastCard = null;
+    let lastIndex = -1;
+    let lastPoolLength = -1;
     function render() {
+        syncListSelection();
         const card = pool[index];
         const frontText = byId('flashcardFrontText');
         const backText = byId('flashcardBackText');
-        const cardInner = cardBox.querySelector('.flashcard-card-inner');
         const qualFront = byId('flashcardQualFront');
         const qualBack = byId('flashcardQualBack');
 
         if (!card) {
+            lastCard = null;
+            lastIndex = -1;
             cardBox.classList.remove('is-flipped');
             if (frontText) frontText.innerHTML = 'Brak fiszek';
             if (backText) backText.innerHTML = 'Zmień filtry lub wybierz inny zestaw.';
@@ -214,8 +259,16 @@
 
         cardBox.classList.toggle('is-flipped', flipped);
         cardBox.classList.remove('is-leaving-left', 'is-leaving-right', 'is-swipe-left', 'is-swipe-right');
+        if (lastCard === card && lastIndex === index && lastPoolLength === pool.length) return;
+        lastCard = card;
+        lastIndex = index;
+        lastPoolLength = pool.length;
+        clearTimeout(enterTimer);
         cardBox.classList.add('is-entering');
-        setTimeout(() => cardBox.classList.remove('is-entering'), 250);
+        enterTimer = setTimeout(() => {
+            cardBox.classList.remove('is-entering');
+            enterTimer = null;
+        }, 250);
 
         if (frontText) frontText.innerHTML = esc(card.front);
         if (backText) backText.innerHTML = htmlLines(card.back);
@@ -250,28 +303,35 @@
     }
 
     function rebuild(resetList = true) {
+        clearTimeout(searchTimer);
+        searchTimer = null;
         const set = byId('flashcardSet')?.value || 'all';
         const qual = byId('flashcardQual')?.value || 'all';
-        const search = (byId('flashcardSearch')?.value || '').trim().toLowerCase();
+        const search = (byId('flashcardSearch')?.value || '').trim().toLocaleLowerCase('pl');
         syncWrong();
 
-        const all = dictCards.map(normalizeCard).filter((card) => card.front && card.back);
-        pool = all.filter((card) => {
+        const wrongIds = set === 'wrong' ? new Set(wrong.ids) : null;
+        const now = Date.now();
+        pool = normalizedCards.filter((card) => {
             const id = cardId(card);
             const setOk = set === 'all'
                 || (set === 'questions' && (card.source === 'Baza pytan' || card.source === 'Baza pytań'))
                 || (set === 'dictionary' && (card.source === 'Slownik' || card.source === 'Słownik'))
-                || (set === 'wrong' && wrong.ids.includes(id))
-                || (set === 'due' && due(card));
+                || (set === 'wrong' && wrongIds.has(id))
+                || (set === 'due' && (progress[id]?.due || 0) <= now);
 
             return setOk
                 && (qual === 'all' || card.qualification === qual)
                 && (difficultyFilter === 'all' || card.difficulty === difficultyFilter)
-                && (!search || `${card.front} ${card.back}`.toLowerCase().includes(search));
+                && (!search || searchableText.get(card).includes(search));
         });
 
         if (studyMode === 'mixed') {
-            pool = pool.slice().sort(() => Math.random() - 0.5);
+            pool = [...pool];
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
         }
 
         index = 0;
@@ -323,6 +383,7 @@
         state.level = level;
 
         progress[id] = state;
+        statsCache = null;
         localStorage.setItem(progressKey, JSON.stringify(progress));
 
         if (level === 'hard') {
@@ -334,7 +395,6 @@
         localStorage.setItem(wrongKey, JSON.stringify(wrong));
 
         updateProgress();
-        renderList();
 
         cardBox.classList.add(direction === 'left' || level === 'hard' ? 'is-leaving-left' : 'is-leaving-right');
         setTimeout(() => {
@@ -348,6 +408,7 @@
 
     // Event Listeners
     cardBox.addEventListener('click', (event) => {
+        if (swipeHandled && event.detail !== 0) { swipeHandled = false; return; }
         if (event.target.closest('.btn-tts')) return;
         stopAutoplay();
         flipped = !flipped;
@@ -362,30 +423,6 @@
             render();
         }
     });
-
-    // Touch swipe gestures for mobile
-    let touchStartX = 0;
-    let touchStartY = 0;
-    cardBox.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length === 1) {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-        }
-    }, { passive: true });
-
-    cardBox.addEventListener('touchend', (e) => {
-        if (e.changedTouches && e.changedTouches.length === 1) {
-            const deltaX = e.changedTouches[0].clientX - touchStartX;
-            const deltaY = e.changedTouches[0].clientY - touchStartY;
-            if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
-                if (deltaX < 0) {
-                    rate('hard', 'left');
-                } else {
-                    rate('easy', 'right');
-                }
-            }
-        }
-    }, { passive: true });
 
     byId('flashcardPrev')?.addEventListener('click', () => {
         stopAutoplay();
@@ -490,9 +527,12 @@
 
     byId('flashcardSet')?.addEventListener('change', () => rebuild());
     byId('flashcardQual')?.addEventListener('change', () => rebuild());
-    byId('flashcardSearch')?.addEventListener('input', () => rebuild());
+    byId('flashcardSearch')?.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => rebuild(), 120);
+    });
 
-    document.querySelectorAll('[data-flashcard-qual-card]').forEach((button) => {
+    qualificationButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const qualVal = button.dataset.flashcardQualCard || 'all';
             const qualSelect = byId('flashcardQual');
@@ -501,18 +541,18 @@
         });
     });
 
-    document.querySelectorAll('[data-flashcard-difficulty]').forEach((button) => {
+    difficultyButtons.forEach((button) => {
         button.addEventListener('click', () => {
             difficultyFilter = button.dataset.flashcardDifficulty || 'all';
-            document.querySelectorAll('[data-flashcard-difficulty]').forEach((item) => item.classList.toggle('active', item === button));
+            difficultyButtons.forEach((item) => item.classList.toggle('active', item === button));
             rebuild();
         });
     });
 
-    document.querySelectorAll('[data-flashcard-study]').forEach((button) => {
+    studyButtons.forEach((button) => {
         button.addEventListener('click', () => {
             studyMode = button.dataset.flashcardStudy || 'all';
-            document.querySelectorAll('[data-flashcard-study]').forEach((item) => item.classList.toggle('active', item === button));
+            studyButtons.forEach((item) => item.classList.toggle('active', item === button));
             const set = byId('flashcardSet');
             if (set) set.value = studyMode === 'wrong' ? 'wrong' : 'all';
             rebuild();
@@ -528,18 +568,22 @@
         render();
     });
 
-    document.querySelector('[data-flashcard-load-more]')?.addEventListener('click', () => {
+    loadMoreButton?.addEventListener('click', () => {
         visibleListCount += 12;
         renderList();
     });
 
     // Touch & Pointer Swipe
     let startX = 0;
+    let startY = 0;
+    let swipeHandled = false;
     let active = false;
     cardBox.addEventListener('pointerdown', (event) => {
-        if (event.target.closest('.btn-tts')) return;
+        if (event.target.closest('.btn-tts') || !event.isPrimary || event.button !== 0) return;
+        swipeHandled = false;
         active = true;
         startX = event.clientX;
+        startY = event.clientY;
         cardBox.setPointerCapture(event.pointerId);
         cardBox.style.transition = 'none';
     });
@@ -556,10 +600,11 @@
         active = false;
         const dx = event.clientX - startX;
         cardBox.classList.remove('is-swipe-left', 'is-swipe-right');
-        if (dx > 90) {
-            rate('easy', 'right');
-        } else if (dx < -90) {
-            rate('hard', 'left');
+        const dy = event.clientY - startY;
+        const threshold = event.pointerType === 'touch' ? 45 : 90;
+        if (Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy)) {
+            swipeHandled = true;
+            rate(dx > 0 ? 'easy' : 'hard', dx > 0 ? 'right' : 'left');
         } else {
             cardBox.style.transition = 'transform 0.3s ease';
             cardBox.style.transform = '';

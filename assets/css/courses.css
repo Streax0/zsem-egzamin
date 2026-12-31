@@ -1,20 +1,14 @@
 /* System Kursów - Main Stylesheet */
 
 :root {
-  --course-primary: #3b82f6;
+  --course-primary: #a93f26;
   --course-success: #10b981;
   --course-warning: #f59e0b;
   --course-danger: #ef4444;
 }
 
 /* Catalog Filter Bar */
-.courses-filter-bar {
-  background: var(--panel-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  padding: 1.25rem;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-}
+
 
 /* Course Grid Card */
 .course-card {
@@ -25,7 +19,7 @@
   border-radius: 1.25rem;
   background: var(--panel-bg);
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   animation: courseCardIn .4s ease both;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
 }
@@ -60,14 +54,14 @@
   right: -20px;
   width: 120px;
   height: 120px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(169, 63, 38, 0.25) 0%, transparent 70%);
 }
 
 .course-cover-placeholder i {
   font-size: 2.75rem;
-  color: #3b82f6;
+  color: var(--course-primary, #a93f26);
   opacity: 0.9;
-  filter: drop-shadow(0 4px 10px rgba(59, 130, 246, 0.4));
+  filter: drop-shadow(0 4px 10px rgba(169, 63, 38, 0.4));
 }
 
 .course-card-body {
@@ -88,14 +82,14 @@
 }
 
 .course-card-btn {
-  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+  background: linear-gradient(135deg, var(--course-primary, #a93f26), var(--orange-deep, #a93f26)) !important;
   color: #ffffff !important;
   border: none !important;
   font-weight: 700 !important;
   padding: 0.75rem 1.25rem !important;
   border-radius: 0.75rem !important;
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35) !important;
-  transition: all 0.2s ease !important;
+  box-shadow: 0 4px 14px rgba(169, 63, 38, 0.35) !important;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -103,9 +97,9 @@
 }
 
 .course-card-btn:hover {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  background: linear-gradient(135deg, var(--orange-deep, #a93f26), #80321f) !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(169, 63, 38, 0.45) !important;
 }
 
 /* Course View Page Styling */
@@ -126,7 +120,7 @@
   right: 0;
   width: 450px;
   height: 450px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 70%);
+  background: radial-gradient(circle, rgba(169, 63, 38, 0.18) 0%, rgba(169, 63, 38, 0) 70%);
   pointer-events: none;
 }
 
@@ -135,14 +129,6 @@
   z-index: 2;
 }
 
-.course-cover-img {
-  width: 100%;
-  max-height: 380px;
-  object-fit: cover;
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-}
 
 .course-meta-pills {
   display: flex;
@@ -180,7 +166,7 @@
   border: none;
   font-weight: 700;
   box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .btn-gold-cert:hover {
@@ -228,19 +214,7 @@
 }
 
 /* Course Builder Layout */
-.course-builder-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
 
-.course-builder-nav {
-  position: sticky;
-  top: 1rem;
-  max-height: calc(100vh - 2rem);
-  overflow: auto;
-}
 
 /* Player Topbar Header */
 .player-topbar {
@@ -317,7 +291,7 @@
   color: var(--text-main);
   font-size: 0.88rem;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-left-color 0.2s ease, color 0.2s ease;
   border-left: 3px solid transparent;
   margin-bottom: 0.25rem;
 }
@@ -559,7 +533,7 @@
   border-radius: 1rem;
   padding: 1.25rem;
   background: var(--panel-bg);
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 2px 10px rgba(0,0,0,0.03);
 }
 
@@ -581,7 +555,7 @@
   border-radius: 0.75rem;
   cursor: pointer;
   margin-top: 0.65rem;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
   background: var(--panel-bg);
 }
 
@@ -611,7 +585,7 @@
   border-radius: 0.75rem;
   font-weight: 700;
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-complete-lesson:hover {
@@ -621,20 +595,6 @@
   box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
 }
 
-.btn-completed-lesson {
-  background: transparent;
-  color: #059669;
-  border: 2px solid #059669;
-  padding: 0.75rem 1.75rem;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  transition: all 0.2s ease;
-}
-
-.btn-completed-lesson:hover {
-  background: rgba(16, 185, 129, 0.08);
-  color: #047857;
-}
 
 /* Animations */
 .course-card { animation: courseCardIn .4s ease both; }
@@ -644,7 +604,7 @@
 }
 
 @media (max-width: 991.98px) {
-  .course-builder-layout, .course-player { grid-template-columns: 1fr; }
+  .course-player{ grid-template-columns: 1fr; }
   .course-player-sidebar { border-right: 0; border-bottom: 1px solid var(--border-color); height: auto; position: static; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 }
 
@@ -658,38 +618,38 @@
    ========================================================================== */
 
 .btn-gradient-primary {
-  background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%) !important;
+  background: linear-gradient(135deg, #6366f1 0%, var(--course-primary, #a93f26) 100%) !important;
   color: #ffffff !important;
   border: none !important;
   font-weight: 600 !important;
   padding: 0.6rem 1.25rem !important;
   border-radius: 0.75rem !important;
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35) !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 .btn-gradient-primary:hover {
-  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%) !important;
+  background: linear-gradient(135deg, #4f46e5 0%, var(--orange-deep, #a93f26) 100%) !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5) !important;
   color: #ffffff !important;
 }
 
 .manage-courses-search-btn {
-  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+  background: linear-gradient(135deg, var(--course-primary, #a93f26), var(--orange-deep, #a93f26)) !important;
   border: none !important;
   color: #fff !important;
   font-weight: 600 !important;
   padding: 0.6rem 1.4rem !important;
   border-radius: 0.75rem !important;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
-  transition: all 0.2s ease !important;
+  box-shadow: 0 4px 12px rgba(169, 63, 38, 0.3) !important;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
 
 .manage-courses-search-btn:hover {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  background: linear-gradient(135deg, var(--orange-deep, #a93f26), #80321f) !important;
   transform: translateY(-1px) !important;
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4) !important;
+  box-shadow: 0 6px 16px rgba(169, 63, 38, 0.4) !important;
 }
 
 /* Table Status Badges */
@@ -741,7 +701,7 @@
 }
 
 .course-modal-header {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(99, 102, 241, 0.04) 100%);
+  background: linear-gradient(135deg, rgba(169, 63, 38, 0.08) 0%, rgba(99, 102, 241, 0.04) 100%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding: 1.25rem 1.5rem;
 }
@@ -769,7 +729,7 @@
   border-radius: 0.85rem;
   cursor: pointer;
   user-select: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -788,7 +748,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  background: linear-gradient(135deg, #6366f1, var(--course-primary, #a93f26));
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 700;

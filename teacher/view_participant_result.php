@@ -78,11 +78,9 @@ $flashMsg = getSessionMessage();
 $pageTitle = 'Szczegóły wyniku: ' . htmlspecialchars($participant['first_name'] . ' ' . $participant['last_name']);
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-body.dark-mode .option-choice-neutral, [data-bs-theme="dark"] .option-choice-neutral { background: rgba(255,255,255,0.05) !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,0.1) !important; }
-body.dark-mode .bg-light, [data-bs-theme="dark"] .bg-light { background-color: rgba(255,255,255,0.05) !important; color: #f1f5f9 !important; }
-</style>
+
 HTML;
+$extraCss[] = 'assets/css/management-layout.css';
 include '../includes/header.php';
 $returnUrl = ($participant['session_status'] === 'finished') ? "exam_details.php?session={$participant['session_id']}" : "host_exam.php?session={$participant['session_id']}";
 $returnLabel = ($participant['session_status'] === 'finished') ? "Powrót do wyników" : "Powrót do sesji";
@@ -91,11 +89,11 @@ $returnLabel = ($participant['session_status'] === 'finished') ? "Powrót do wyn
         <?php include '../includes/sidebar.php'; ?>
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-teacher-result page-result">
                 <div class="container-fluid p-0">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>
-                            <h2 class="fw-bold mb-0">Szczegóły uczestnika</h2>
+                            <h2 class="app-page-title fw-bold mb-0">Szczegóły uczestnika</h2>
                             <p class="text-muted"><?= htmlspecialchars($participant['exam_title']) ?> (Kod: <?= $participant['access_code'] ?>)</p>
                         </div>
                         <a href="<?= $returnUrl ?>" class="btn btn-outline-secondary rounded-pill">

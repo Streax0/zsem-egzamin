@@ -12,15 +12,55 @@ unset($_SESSION['feature_block_notice']);
 $sandboxElementAdminNotice = $_SESSION['sandbox_element_block_notice'] ?? null;
 unset($_SESSION['sandbox_element_block_notice']);
 ?>
+<?php if (function_exists('renderThemeHandler')): ?>
+<?php renderThemeHandler(rtrim($base_url, '/')); ?>
+<?php else: ?>
 <script src="<?php echo htmlspecialchars($base_url); ?>assets/js/theme-handler.js?v=<?php echo (int)@filemtime(__DIR__ . '/../assets/js/theme-handler.js'); ?>"></script>
+<?php endif; ?>
 <?php if (!$isGuestTopbar && isset($_SESSION['user_id'])): $appApiClientLoaded = true; ?>
 <script src="<?php echo htmlspecialchars($base_url); ?>assets/js/api-client.js?v=<?php echo (int)@filemtime(__DIR__ . '/../assets/js/api-client.js'); ?>"></script>
 <?php endif; ?>
 <header class="top-header" role="banner">
-    <button type="button" class="topbar-icon me-auto d-md-none" id="sidebarToggle" aria-label="Otwórz menu boczne">
-        <i class="bi bi-list fs-3" aria-hidden="true"></i>
+    <a class="app-brand" href="<?php echo htmlspecialchars($base_url); ?>index.php" aria-label="ZSEM Tech — pulpit">
+        <span class="app-brand-mark" aria-hidden="true"></span>
+    </a>
+    <button type="button" class="app-menu-toggle" id="sidebarToggle" aria-label="Otwórz menu" aria-controls="appNavigation" aria-expanded="false">
+        <i class="bi bi-list" aria-hidden="true"></i><span>Menu</span>
     </button>
+    <nav class="app-top-nav" aria-label="Szybka nawigacja">
+        <?php
+        $topSection = match ($current_page) {
+            'course_view', 'course_learn' => 'courses',
+            'result' => 'test',
+            default => $current_page,
+        };
+        $showTopSection = !str_contains($_SERVER['PHP_SELF'], '/admin/') && !str_contains($_SERVER['PHP_SELF'], '/teacher/');
+        foreach (['index.php' => 'Pulpit', 'courses.php' => 'Kursy', 'test.php?setup=1&new=1' => 'Testy'] as $path => $label): ?>
+            <a href="<?php echo htmlspecialchars($base_url . $path); ?>" <?php echo $showTopSection && $topSection === basename(strtok($path, '?'), '.php') ? 'aria-current="' . ($current_page === $topSection ? 'page' : 'true') . '"' : ''; ?>><?php echo htmlspecialchars($label); ?></a>
+        <?php endforeach; ?>
+    </nav>
     
+    <?php
+    $pageLabels = [
+        'index' => 'Pulpit', 'courses' => 'Kursy', 'course_view' => 'Kurs',
+        'course_learn' => 'Nauka', 'categories' => 'Kategorie', 'lessons' => 'Lekcje',
+        'test' => 'Testy', 'practice' => 'Praktyka', 'flashcards' => 'Fiszki',
+        'dictionary' => 'Słownik', 'ranking' => 'Ranking', 'profile' => 'Profil',
+        'progress' => 'Postęp', 'settings' => 'Ustawienia', 'history' => 'Historia',
+        'goals' => 'Cele', 'notifications' => 'Powiadomienia', 'social' => 'Społeczność',
+        'result' => 'Wyniki', 'qualification' => 'Kwalifikacja', 'lobby' => 'Lobby',
+        'join' => 'Dołącz do sprawdzianu', 'take' => 'Rozwiązywanie',
+        'search_users' => 'Użytkownicy'
+    ];
+    $pageContext = $pageLabels[$current_page] ?? 'ZSEM Tech';
+    if ($current_page === 'index' && str_contains($_SERVER['PHP_SELF'], '/teacher/')) $pageContext = 'Panel nauczyciela';
+    if ($current_page === 'index' && str_contains($_SERVER['PHP_SELF'], '/admin/')) $pageContext = 'Panel administratora';
+    ?>
+    <div class="topbar-context" aria-label="Bieżący widok">
+        <span>Przestrzeń nauki</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+        <strong><?php echo htmlspecialchars($pageContext); ?></strong>
+    </div>
+
     <?php
     $unreadCount = 0;
     $notifications = [];
@@ -78,31 +118,35 @@ unset($_SESSION['sandbox_element_block_notice']);
          data-respond-url="<?php echo htmlspecialchars($base_url . 'ajax/duel_respond.php'); ?>"
          data-base-url="<?php echo htmlspecialchars($base_url); ?>"
          data-csrf="<?php echo htmlspecialchars(generateCsrfToken('notifications')); ?>">
-        <button type="button" class="topbar-icon" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Pokaż powiadomienia">
+        <button type="button" class="topbar-icon" id="notificationDropdown" data-bs-toggle="dropdown" aria-controls="notificationDropdownMenu" aria-expanded="false" aria-label="Pokaż powiadomienia">
             <i class="bi bi-bell" aria-hidden="true"></i>
             <span class="notification-badge<?php echo $unreadCount > 0 ? '' : ' d-none'; ?>" id="notificationBadge" aria-live="polite">
                 <?php echo $unreadCount > 9 ? '9+' : $unreadCount; ?>
             </span>
         </button>
-        <div class="dropdown-menu dropdown-menu-end topbar-dropdown notification-dropdown" id="notificationDropdownMenu">
+        <div class="dropdown-menu dropdown-menu-end topbar-dropdown notification-dropdown" id="notificationDropdownMenu" aria-labelledby="notificationDropdown">
             <div class="notification-dropdown-header">
                 <div>
                     <h6 class="mb-0 fw-bold">Powiadomienia</h6>
-                    <span class="notification-dropdown-sub">Ostatnie aktywności</span>
+                    <span class="notification-dropdown-sub">Ostatnia aktywność</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <form action="<?php echo $base_url; ?>actions/mark_read.php" method="POST" class="m-0<?php echo $unreadCount > 0 ? '' : ' d-none'; ?>" id="notificationMarkReadForm">
                         <?php echo csrfTokenField('notifications'); ?>
-                        <button type="submit" class="btn btn-link notification-mark-read-btn p-0 me-2" title="Oznacz jako przeczytane">Przeczytane</button>
+                        <button type="submit" class="notification-action" title="Oznacz wszystkie jako przeczytane" aria-label="Oznacz wszystkie jako przeczytane">
+                            <i class="bi bi-check2-all" aria-hidden="true"></i>
+                        </button>
                     </form>
                     <form action="<?php echo $base_url; ?>actions/delete_notification.php" method="POST" class="m-0<?php echo !empty($notifications) ? '' : ' d-none'; ?>" id="notificationClearAllForm" onsubmit="return appConfirmSubmit(this, 'Usunąć wszystkie powiadomienia?')">
                         <?php echo csrfTokenField('notifications'); ?>
                         <input type="hidden" name="delete_all" value="1">
-                        <button type="submit" class="btn btn-link text-danger notification-mark-read-btn p-0" title="Wyczyść powiadomienia">Wyczyść</button>
+                        <button type="submit" class="notification-action notification-action-delete" title="Usuń wszystkie powiadomienia" aria-label="Usuń wszystkie powiadomienia">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
                     </form>
                 </div>
             </div>
-            <div class="notification-list" id="notificationList" data-poll-interval="2000">
+            <div class="notification-list" id="notificationList" data-poll-interval="12000">
                 <?php if (!$isGuestTopbar && !empty($_SESSION['user_id'])): ?>
                     <?php echo renderNotificationsDropdownListHtml($pdo, (int)$_SESSION['user_id'], $notifications, $base_url); ?>
                 <?php else: ?>
@@ -112,7 +156,7 @@ unset($_SESSION['sandbox_element_block_notice']);
                 <?php endif; ?>
             </div>
             <div class="notification-dropdown-footer">
-                <a href="<?php echo $base_url; ?>user/notifications.php" class="notification-see-all">Zobacz wszystkie <i class="bi bi-arrow-right-short"></i></a>
+                <a href="<?php echo $base_url; ?>user/notifications.php" class="notification-see-all">Wszystkie powiadomienia <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
         </div>
     </div>
@@ -963,65 +1007,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <!-- Sidebar Overlay for Mobile -->
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
+<button type="button" class="app-back-to-top" id="appBackToTop" aria-label="Przewiń na początek strony" hidden>
+    <i class="bi bi-arrow-up" aria-hidden="true"></i><span>Do góry</span>
+</button>
 
 <?php if (!$isGuestTopbar && isset($_SESSION['user_id'])): ?>
 <script src="<?php echo htmlspecialchars($base_url); ?>assets/js/notifications-poll.js?v=<?php echo (int)@filemtime(__DIR__ . '/../assets/js/notifications-poll.js'); ?>"></script>
 <?php endif; ?>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const sidebarClose = document.getElementById('sidebarClose');
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    
-    if (sidebar && overlay) {
-        if (sidebarToggle) {
-            sidebarToggle.setAttribute('aria-expanded', 'false');
-        }
-        const openSidebar = function() {
-            sidebar.classList.add('is-opening');
-            sidebar.classList.add('show');
-            overlay.classList.add('show');
-            document.body.classList.add('sidebar-open');
-            if (sidebarToggle) {
-                sidebarToggle.setAttribute('aria-expanded', 'true');
-            }
-            window.requestAnimationFrame(function() {
-                window.setTimeout(function() {
-                    sidebar.classList.remove('is-opening');
-                }, 360);
-            });
-        };
-        const closeSidebar = function() {
-            sidebar.classList.remove('show', 'is-opening');
-            overlay.classList.remove('show');
-            document.body.classList.remove('sidebar-open');
-            if (sidebarToggle) {
-                sidebarToggle.setAttribute('aria-expanded', 'false');
-            }
-        };
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', openSidebar);
-        }
-        
-        if (sidebarClose) {
-            sidebarClose.addEventListener('click', closeSidebar);
-        }
-        
-        overlay.addEventListener('click', closeSidebar);
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                if (sidebar.classList.contains('show')) {
-                    closeSidebar();
-                    if (sidebarToggle) {
-                        sidebarToggle.focus();
-                    }
-                }
-            }
-            if (event.key === 'Tab' && sidebar.classList.contains('show')) {
-                sidebar.classList.add('keyboard-navigation');
-            }
-        });
-    }
-});
-</script>
+<script src="<?php echo htmlspecialchars($base_url); ?>assets/js/app-navigation.js?v=<?php echo (int)@filemtime(__DIR__ . '/../assets/js/app-navigation.js'); ?>" defer></script>

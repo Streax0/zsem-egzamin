@@ -11,42 +11,26 @@ if (!function_exists('isActive')) {
 }
 ?>
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const main = document.querySelector('main');
-    if (main && !main.id) {
-        main.id = 'main-content';
-        main.setAttribute('tabindex', '-1');
-    }
-    const menu = document.querySelector('.sidebar-menu');
-    if (menu) {
-        const key = 'zsem.sidebar.scrollTop';
-        const saved = sessionStorage.getItem(key);
-        if (saved !== null) {
-            menu.scrollTop = Number(saved) || 0;
-        }
-        let raf = 0;
-        menu.addEventListener('scroll', () => {
-            cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(() => sessionStorage.setItem(key, String(menu.scrollTop)));
-        }, { passive: true });
-        document.querySelectorAll('.sidebar-menu a').forEach(link => {
-            link.addEventListener('click', () => sessionStorage.setItem(key, String(menu.scrollTop)));
-        });
-    }
-});
-</script>
-<aside class="sidebar">
+
+<aside class="sidebar" id="appNavigation" aria-label="Menu aplikacji" inert>
     <div class="sidebar-brand d-flex justify-content-between align-items-center">
         <a href="<?php echo $base_url; ?>index.php" class="d-flex align-items-center gap-2 text-decoration-none zsem-brand" aria-label="ZSEM Tech">
-            <span class="brand-text">zsemtech</span>
+            <span class="app-brand-mark" aria-hidden="true"></span>
         </a>
-        <button class="btn btn-link text-white p-0 d-md-none" id="sidebarClose" type="button" aria-label="Zamknij menu boczne">
+        <button class="app-menu-close" id="sidebarClose" type="button" aria-label="Zamknij menu boczne">
             <i class="bi bi-x-lg fs-5" aria-hidden="true"></i>
         </button>
     </div>
     
+    <div class="app-nav-search">
+        <label for="appNavSearch">Szukaj w menu</label>
+        <div class="app-nav-search-field">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="appNavSearch" type="search" placeholder="Nazwa podstrony" autocomplete="off">
+        </div>
+    </div>
     <nav class="sidebar-menu" role="navigation" aria-label="Menu główne">
+    <p class="app-nav-empty" id="appNavEmpty" role="status" hidden>Brak pasujących podstron.</p>
         <div class="sidebar-group-title">Główne</div>
         <a href="<?php echo $base_url; ?>index.php" class="sidebar-item <?php echo (strpos($php_self, '/index.php') !== false && strpos($php_self, '/admin/') === false && strpos($php_self, '/teacher/') === false && strpos($php_self, '/sandbox/') === false) ? 'active' : ''; ?>">
             <i class="bi bi-grid-1x2"></i>

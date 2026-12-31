@@ -58,7 +58,7 @@ $stmt->execute([$sessionId]);
 $participants = $stmt->fetchAll();
 
 // Get current UI preferences from cookies for server-side theme rendering
-$currentTheme = $_COOKIE['user_theme'] ?? 'light';
+$currentTheme = 'light';
 $currentFontSize = $_COOKIE['user_font_size'] ?? '16';
 $currentDensity = $_COOKIE['user_density'] ?? 'comfortable';
 $currentAccent = $_COOKIE['user_accent'] ?? '#3b82f6';
@@ -67,7 +67,6 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $currentAccent)) {
 }
 $reduceMotion = ($_COOKIE['reduce_motion'] ?? '0') === '1';
 $dashboardView = $_COOKIE['dashboard_view'] ?? 'balanced';
-$welcomeBannerStyle = $_COOKIE['welcome_banner_style'] ?? 'gradient';
 
 $bodyClasses = [];
 $bodyClasses[] = ($currentTheme === 'dark') ? 'dark-mode' : 'light-mode';
@@ -78,7 +77,6 @@ if ($reduceMotion) {
     $bodyClasses[] = 'reduce-motion';
 }
 $bodyClasses[] = 'dashboard-view-' . (in_array($dashboardView, ['balanced', 'learning', 'compact']) ? $dashboardView : 'balanced');
-$bodyClasses[] = 'welcome-style-' . (in_array($welcomeBannerStyle, ['gradient', 'pure', 'aurora', 'glass']) ? $welcomeBannerStyle : 'gradient');
 $bodyClassStr = implode(' ', $bodyClasses);
 ?>
 <!DOCTYPE html>
@@ -91,98 +89,12 @@ $bodyClassStr = implode(' ', $bodyClasses);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="../assets/css/fonts.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('../assets/css/style.css')); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('../assets/css/dashboard-new.css')); ?>">
-    <script src="<?php echo htmlspecialchars(assetUrl('../assets/js/theme-handler.js')); ?>"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('../assets/js/utils.js')); ?>"></script>
-    <style>
-        .lobby-shell {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 380px;
-            gap: 1.5rem;
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 2rem 0;
-        }
-        .lobby-pulse { animation: lobbyPulse 2s ease-in-out infinite; }
-        @keyframes lobbyPulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.05);opacity:0.8} }
-        .participant-dot { width:10px; height:10px; border-radius:50%; background:#34d399; display:inline-block; }
-        .lobby-stat-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: .85rem;
-            margin-top: 2rem;
-        }
-        .lobby-stat-card {
-            border-radius: 18px;
-            padding: 1rem;
-            background: rgba(255,255,255,.08);
-            border: 1px solid rgba(255,255,255,.12);
-            backdrop-filter: blur(10px);
-            color: #f8fafc;
-        }
-        .lobby-side-card {
-            border-radius: 24px;
-            border: 1px solid rgba(148,163,184,.18);
-            box-shadow: 0 18px 45px rgba(15,23,42,.15);
-            background: rgba(15,23,42,.96);
-            padding: 1.5rem;
-        }
-        .participant-chip {
-            display: flex;
-            align-items: center;
-            gap: .65rem;
-            padding: .85rem;
-            border: 1px solid rgba(148,163,184,.14);
-            border-radius: 16px;
-            background: rgba(255,255,255,.04);
-            color: #f8fafc;
-        }
-        .participant-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(96,165,250,.12);
-            color: #7dd3fc;
-            font-weight: 800;
-        }
-        .waiting-ribbon {
-            display: inline-flex;
-            align-items: center;
-            gap: .5rem;
-            padding: .75rem 1.05rem;
-            border-radius: 999px;
-            background: rgba(255,255,255,.1);
-            border: 1px solid rgba(255,255,255,.14);
-            font-weight: 800;
-            color: #f8fafc;
-        }
-        .panel-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-        .panel-title {
-            display: flex;
-            align-items: center;
-            gap: .5rem;
-            margin: 0;
-        }
-        .lobby-shell .dashboard-panel h5,
-        .lobby-shell .dashboard-panel .badge {
-            color: #f8fafc;
-        }
-        @media (max-width: 991.98px) {
-            .lobby-shell { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 575.98px) {
-            .lobby-stat-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/style.css', '..')); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/dashboard-new.css', '..')); ?>">
+<?php renderThemeHandler(rtrim($base_url ?? (file_exists('config/db.php') ? '' : '../'), '/')); ?>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/utils.js', '..')); ?>"></script>
+
+    <?php renderAppThemeStyles(['assets/css/learning-layout.css'], '..'); ?>
 </head>
 <body class="<?php echo htmlspecialchars($bodyClassStr); ?>">
 
@@ -192,7 +104,7 @@ $bodyClassStr = implode(' ', $bodyClasses);
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-exam-lobby page-lobby">
                 <div class="container-fluid p-0">
                     <div class="lobby-shell">
                         <section class="lobby-hero animate-in">
@@ -204,7 +116,7 @@ $bodyClassStr = implode(' ', $bodyClasses);
                                 </div>
 
                                 <span class="waiting-ribbon mb-3"><i class="bi bi-broadcast-pin"></i>Lobby aktywne</span>
-                                <h1 class="fw-bold mb-2"><?= htmlspecialchars($session['title']) ?></h1>
+                                <h1 class="app-page-title fw-bold mb-2"><?= htmlspecialchars($session['title']) ?></h1>
                                 <p class="mb-1 opacity-75">Nauczyciel: <strong><?= htmlspecialchars($session['teacher_name']) ?></strong></p>
 
                                 <?php if ($session['description']): ?>
@@ -308,7 +220,7 @@ $bodyClassStr = implode(' ', $bodyClasses);
                         if (count1) count1.textContent = data.participant_count;
                         if (count2) count2.textContent = data.participant_count;
                     }
-                    
+
                     // Update participant list
                     if (data.participants) {
                         const grid = document.getElementById('participantsGrid');

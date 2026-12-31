@@ -62,58 +62,33 @@ $deepInfo = $details[$info['title']] ?? ['tasks' => [], 'check' => [], 'pitfalls
     <title><?php echo htmlspecialchars($info['title']); ?> - ZSEM Tech</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/dashboard-new.css">
+    <?php renderStylesheets(['assets/css/style.css', 'assets/css/dashboard-new.css']); ?>
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="assets/js/devtools-guard.js"></script>
-    <script src="assets/js/theme-handler.js"></script>
-    <style>
-        .qualification-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            background: rgba(59, 130, 246, 0.14);
-            color: #1d4ed8;
-            border: 1px solid rgba(59, 130, 246, 0.25);
-            border-radius: 999px;
-            padding: 0.55rem 1rem;
-            font-size: 0.9rem;
-            font-weight: 700;
-        }
-        body.dark-mode .qualification-badge {
-            background: rgba(96, 165, 250, 0.14);
-            color: #bfdbfe;
-            border-color: rgba(96, 165, 250, 0.3);
-        }
-        .qualification-panel h5 {
-            margin-bottom: 1rem;
-        }
-        .qualification-panel p,
-        .qualification-panel ul {
-            font-size: 0.96rem;
-            color: var(--text-muted);
-        }
-    </style>
+<?php renderThemeHandler(); ?>
+
+    <?php renderAppThemeStyles(['assets/css/learning-layout.css']); ?>
 </head>
 <body>
 <div class="dashboard-layout">
     <?php include 'includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include 'includes/topbar.php'; ?>
-        <main role="main" class="content-body">
+        <main role="main" class="content-body app-page page-qualification">
             <div class="container-fluid p-0">
-                <div class="dashboard-panel mb-4">
+                <section class="dashboard-panel detail-intro mb-4">
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                         <div>
-                            <h2 class="fw-bold mb-2"><?php echo htmlspecialchars($info['title']); ?></h2>
+                            <span class="section-kicker"><i class="bi bi-folder2-open" aria-hidden="true"></i> Kwalifikacja</span>
+                            <h1 class="app-page-title mb-2"><?php echo htmlspecialchars($info['title']); ?></h1>
                             <p class="text-muted mb-0"><?php echo htmlspecialchars($info['description']); ?></p>
                         </div>
                         <a href="test.php?mode=practice&category=<?php echo urlencode($info['title']); ?>&start=1" class="btn btn-primary rounded-pill px-4"><i class="bi bi-play-fill me-1"></i>Trenuj</a>
                     </div>
-                </div>
+                </section>
 
                 <div class="row g-4">
                     <div class="col-lg-8">

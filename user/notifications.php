@@ -38,76 +38,9 @@ $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ? AND type N
 $pageTitle = 'Powiadomienia - Platforma Testowa';
 $extraCss = ['assets/css/dashboard-new.css'];
 $extraHead = <<<HTML
-<style>
-        .notification-page-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: 1.5rem;
-            border-radius: 24px;
-            color: #fff;
-            background: linear-gradient(135deg, var(--primary-color-dark), #0f172a);
-            box-shadow: 0 18px 44px rgba(37, 99, 235, .16);
-        }
-        .notification-page-head .text-muted { color: rgba(255,255,255,.74) !important; }
-        .notification-summary-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: .85rem;
-        }
-        .notification-filter {
-            border: 1px solid rgba(148,163,184,.22);
-            border-radius: 18px;
-            padding: 1rem;
-            background: #fff;
-            display: flex;
-            align-items: center;
-            gap: .75rem;
-            text-align: left;
-            color: #0f172a;
-            box-shadow: 0 12px 28px rgba(15,23,42,.06);
-        }
-        .notification-filter i { color: var(--primary-color-dark); font-size: 1.25rem; }
-        .notification-filter strong { margin-left: auto; }
-        .notification-filter.active { border-color: var(--primary-color-dark); box-shadow: 0 0 0 4px rgba(37,99,235,.1); }
-        .notification-timeline { padding: .75rem; }
-        .notification-card {
-            display: flex;
-            gap: 1rem;
-            padding: 1rem;
-            border-radius: 18px;
-            border: 1px solid rgba(148,163,184,.18);
-            background: #fff;
-            margin-bottom: .75rem;
-        }
-        .notification-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 16px;
-            display: grid;
-            place-items: center;
-            background: #f8fafc;
-            flex: 0 0 auto;
-            font-size: 1.25rem;
-        }
-        .notification-message { font-weight: 600; overflow-wrap: anywhere; }
-        .notification-actions {
-            display: flex;
-            align-items: center;
-            gap: .5rem;
-            margin-left: auto;
-        }
-        body.dark-mode .notification-filter,
-        body.dark-mode .notification-card { background:#1e293b; color:#e5e7eb; border-color:rgba(148,163,184,.24); }
-        body.dark-mode .notification-icon { background:#0f172a; }
-        @media (max-width: 767.98px) {
-            .notification-page-head { align-items: stretch; flex-direction: column; }
-            .notification-summary-grid { grid-template-columns: 1fr; }
-            .notification-card { flex-direction: column; }
-        }
-    </style>
+
 HTML;
+$extraCss[] = 'assets/css/account-layout.css';
 include '../includes/header.php';
 ?>
 
@@ -117,11 +50,12 @@ include '../includes/header.php';
         <div class="main-container">
             <?php include '../includes/topbar.php'; ?>
 
-            <main role="main" class="content-body">
+            <main role="main" class="content-body app-page page-notifications">
                 <div class="container-fluid p-0">
-                    <div class="notification-page-head mb-4">
+                    <div class="notification-page-head mb-4 workspace-intro">
                         <div>
-                            <h2 class="fw-bold mb-1">Powiadomienia</h2>
+                            <span class="section-kicker"><i class="bi bi-bell" aria-hidden="true"></i> Aktywność</span>
+                                <h1 class="app-page-title mb-2">Powiadomienia</h1>
                             <p class="text-muted mb-0">Historia aktywności, misji, rang i alertów systemowych.</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap">

@@ -198,34 +198,29 @@ unset($card);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" integrity="sha384-QuGBSgV5Im3DzL2z+8Ko9/hqNy/N0O7zwvXAtfd1MvPKWa/UbeLV65cfm4BV5Wgq" crossorigin="anonymous">
     <link href="assets/css/fonts.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/style.css')); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/dashboard-new.css')); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/flashcards.css')); ?>">
+    <?php renderStylesheets(['assets/css/style.css', 'assets/css/dashboard-new.css', 'assets/css/flashcards.css']); ?>
     <?php if (function_exists('devtoolsPolicyMetaTag')): echo devtoolsPolicyMetaTag(); else: ?>
         <meta name="devtools-policy" content="<?php echo (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)) ? 'allow' : 'deny'; ?>">
         <?php if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'dyrektor'], true)): ?><script>window.__ZSEM_DEVTOOLS_ENABLED=true;</script><?php endif; ?>
     <?php endif; ?>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/devtools-guard.js')); ?>"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js')); ?>"></script>
+<?php renderThemeHandler(); ?>
+    <?php renderAppThemeStyles([]); ?>
 </head>
 <body>
 <div class="dashboard-layout">
     <?php include 'includes/sidebar.php'; ?>
     <div class="main-container">
         <?php include 'includes/topbar.php'; ?>
-        <main role="main" class="content-body">
+        <main role="main" class="content-body app-page page-flashcards">
             <div class="container-fluid p-0 flashcard-shell">
                 
                 <!-- Page Header Banner -->
-                <div class="flashcard-hero-banner mb-4">
+                <section class="flashcard-hero-banner flashcard-intro mb-4" aria-labelledby="flashcardsTitle">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                         <div>
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="badge bg-primary bg-opacity-20 text-primary fw-bold px-3 py-1 rounded-pill">
-                                    <i class="bi bi-lightning-charge-fill me-1"></i>Spaced Repetition (SM-2)
-                                </span>
-                            </div>
-                            <h2 class="fw-black mb-1"><i class="bi bi-card-text text-primary me-2"></i>Fiszki Interaktywne</h2>
+                            <span class="section-kicker"><i class="bi bi-card-text" aria-hidden="true"></i> Powtórki</span>
+                            <h1 class="app-page-title mb-2" id="flashcardsTitle">Fiszki interaktywne</h1>
                             <p class="text-muted mb-0">Ucz się pojęć technicznych i pytań CKE wykorzystując inteligentny algorytm powtórek.</p>
                         </div>
                         <div class="d-flex align-items-center gap-2">
@@ -234,7 +229,7 @@ unset($card);
                             </a>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 <?php if ($flashMessage): ?>
                     <div class="alert alert-<?php echo htmlspecialchars($flashAlertClass); ?> border-0 rounded-3 shadow-sm mb-4">
@@ -503,7 +498,7 @@ unset($card);
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-<script src="<?php echo htmlspecialchars(assetUrl('assets/js/theme-handler.js')); ?>"></script>
+<?php renderThemeHandler(); ?>
 <script>
 window.zsemFlashcards = {
     cards: <?php echo json_encode($cards, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,

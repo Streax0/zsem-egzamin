@@ -8,7 +8,7 @@ startSecureSession();
 $showSidebar = true;
 
 // Get current UI preferences from cookies for server-side theme rendering
-$currentTheme = $_COOKIE['user_theme'] ?? 'light';
+$currentTheme = 'light';
 $currentFontSize = $_COOKIE['user_font_size'] ?? '16';
 $currentDensity = $_COOKIE['user_density'] ?? 'comfortable';
 $currentAccent = $_COOKIE['user_accent'] ?? '#3b82f6';
@@ -17,7 +17,6 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $currentAccent)) {
 }
 $reduceMotion = ($_COOKIE['reduce_motion'] ?? '0') === '1';
 $dashboardView = $_COOKIE['dashboard_view'] ?? 'balanced';
-$welcomeBannerStyle = $_COOKIE['welcome_banner_style'] ?? 'gradient';
 
 $bodyClasses = [];
 $bodyClasses[] = ($currentTheme === 'dark') ? 'dark-mode' : 'light-mode';
@@ -28,7 +27,6 @@ if ($reduceMotion) {
     $bodyClasses[] = 'reduce-motion';
 }
 $bodyClasses[] = 'dashboard-view-' . (in_array($dashboardView, ['balanced', 'learning', 'compact']) ? $dashboardView : 'balanced');
-$bodyClasses[] = 'welcome-style-' . (in_array($welcomeBannerStyle, ['gradient', 'pure', 'aurora', 'glass']) ? $welcomeBannerStyle : 'gradient');
 $bodyClassStr = implode(' ', $bodyClasses);
 ?>
 <?php
@@ -40,7 +38,7 @@ include '../includes/header.php';
     <?php if ($showSidebar) include '../includes/sidebar.php'; ?>
     <div class="main-container" style="<?php echo !$showSidebar ? 'margin-left: 0;' : ''; ?>">
         <?php if ($showSidebar) include '../includes/topbar.php'; ?>
-        <main class="content-body">
+        <main class="content-body app-page page-article">
             <div class="container-fluid p-0">
                 <section class="welcome-card dashboard-hero mb-4 animate-in" style="overflow: hidden;">
                     <div class="dashboard-hero-inner">
@@ -49,7 +47,7 @@ include '../includes/header.php';
                                 <i class="bi bi-rocket-takeoff-fill"></i>
                                 <span style="color: #ffffff; font-weight: 800;">Kariera</span>
                             </div>
-                            <h1 class="h2" style="font-weight: 800; color: #ffffff;"><i class="bi bi-code-slash me-2"></i>Rozwijaj ZSEM Tech razem z nami</h1>
+                            <h1 class="app-page-title h2" style="font-weight: 800; color: #ffffff;"><i class="bi bi-code-slash me-2"></i>Rozwijaj ZSEM Tech razem z nami</h1>
                             <p class="mb-4 text-white" style="font-size: 1.05rem; line-height: 1.6; font-weight: 500; opacity: 0.95; max-width:760px;">Szukamy osób, które chcą pomagać przy kodzie, UI, testach, treściach i aktualizacjach platformy.</p>
                             <div class="welcome-actions">
                                 <a href="mailto:zsemtech@zsem.edu.pl?subject=Chcę%20dołączyć%20do%20ZSEM%20Tech" class="btn-welcome btn-welcome-primary" style="box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);">
